@@ -1,0 +1,12 @@
+# dados locais e credenciais: nunca vão para o GitHub
+config.json
+token.json
+squads.json
+cache_*.json
+cache_*.json.tmp
+*.tmp
+historico_status.jsonl
+acoes_status.jsonl
+__pycache__/
+*.pyc
+*.zip

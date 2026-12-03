@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Operações · Accesstage</title>
+<!-- Estilos da IMAGEM de relatório (também embutidos no PNG exportado) -->
+<style id="report-css">
+.rp{width:1200px;background:#F6F3F8;color:#2B1A36;font-family:"Inter","Segoe UI","Open Sans",Arial,sans-serif;box-sizing:border-box}
+.rp *{box-sizing:border-box;margin:0;padding:0}
+.rp-h{background:#fff;padding:26px 44px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.rp-logo{font-weight:800;font-size:30px;letter-spacing:-.5px;color:#442357;white-space:nowrap}
+.rp-logo span{color:#F5854D}
+.rp-logo img{max-height:46px;max-width:240px;display:block}
+.rp-ht{text-align:right}
+.rp-ht h1{font-size:26px;color:#442357;font-weight:800;line-height:1.2}
+.rp-ht p{font-size:15px;color:#7A6A86;margin-top:4px}
+.rp-ht p b{color:#442357}
+.rp-stripe{display:flex;height:8px}
+.rp-stripe div{flex:1}
+.rp-main{padding:30px 44px 8px}
+.rp-msg{font-size:17px;color:#4A3A56;margin-bottom:22px;white-space:pre-wrap}
+.rp-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.rp-card{background:#fff;border-radius:16px;padding:24px 26px;box-shadow:0 2px 10px rgba(68,35,87,.07);border-top:6px solid #442357}
+.rp-card.alert{border-top-color:#DD1769}
+.rp-card.warn{border-top-color:#F5854D}
+.rp-ch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px}
+.rp-ch h2{font-size:18px;color:#442357;font-weight:700}
+.rp-tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;display:inline-block;margin-top:6px}
+.alert .rp-tag{background:#FCE3EE;color:#DD1769}
+.warn .rp-tag{background:#FEEBDF;color:#C85A20}
+.rp-total{text-align:right}
+.rp-total b{font-size:44px;line-height:1;font-weight:800;color:#442357}
+.alert .rp-total b{color:#DD1769}
+.warn .rp-total b{color:#F5854D}
+.rp-total small{display:block;font-size:12px;color:#8C7D97;text-transform:uppercase;letter-spacing:.6px}
+.rp-row{display:grid;grid-template-columns:250px 1fr 48px;align-items:center;gap:12px;margin:10px 0}
+.rp-n{font-size:15px;font-weight:600;color:#3A2A46;line-height:1.25}
+.rp-n.muted{color:#9A8CA4;font-style:italic;font-weight:500}
+.rp-n.warn{color:#C85A20}
+.rp-n.alert{color:#DD1769}
+.rp-track{background:#EFE9F3;border-radius:6px;height:22px;overflow:hidden}
+.rp-bar{height:100%;background:#442357;border-radius:6px}
+.rp-bar.muted{background:#B9A6C6}
+.rp-bar.warn{background:#F5854D}
+.rp-bar.alert{background:#DD1769}
+.rp-v{font-size:17px;font-weight:800;color:#442357;text-align:right}
+.rp-empty{font-size:14px;color:#9A8CA4;font-style:italic}
+.rp-tiles{display:grid;gap:22px}
+.rp-tile{background:#fff;border-radius:16px;padding:28px 30px 32px;box-shadow:0 2px 10px rgba(68,35,87,.07);border-top:6px solid #442357;display:flex;flex-direction:column}
+.rp-tile.alert{border-top-color:#DD1769}
+.rp-tile.warn{border-top-color:#F5854D}
+.rp-tile h2{font-size:18px;color:#442357;font-weight:700}
+.rp-tile .big{display:flex;align-items:flex-end;justify-content:space-between;margin-top:auto;padding-top:18px;min-height:114px}
+.rp-tile .big b{font-size:88px;line-height:.9;font-weight:800;color:#442357}
+.rp-tile.alert .big b{color:#DD1769}
+.rp-tile.warn .big b{color:#F5854D}
+.rp-f{padding:18px 44px 26px;font-size:13px;color:#8C7D97;display:flex;justify-content:space-between}
+</style>
+<!-- Estilos do PAINEL -->
+<style>
+:root{--p:#442357;--o:#F5854D;--m:#DD1769;--ink:#2B1A36;--soft:#7A6A86;--line:#E4DCEA;--bg:#F3EFF6;--card:#fff;--track:#EFE9F3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:14.5px/1.45 "Inter","Segoe UI","Open Sans",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--p);font-weight:600}
+.top{background:var(--p);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.4px}.brand span{color:var(--o)}
+.top h1{font-size:15px;font-weight:600;margin:0;opacity:.9;padding-left:14px;border-left:1px solid rgba(255,255,255,.3)}
+.pill{font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.15);white-space:nowrap}
+.pill.demo{background:var(--o);font-weight:700}
+.sp{flex:1}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctl select,.ctl button,.gbtn{height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13.5px;padding:0 12px;cursor:pointer}
+.ctl select option{color:var(--ink)}
+.ctl button.solid{background:var(--o);border-color:var(--o);font-weight:700}
+.stamp{font-size:12px;opacity:.85;white-space:nowrap}
+.stripe{display:flex;height:5px}.stripe div{flex:1}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 65px)}
+nav{background:var(--card);border-right:1px solid var(--line);padding:18px 12px;position:sticky;top:60px;align-self:start;height:calc(100vh - 65px);overflow:auto}
+nav .grp{font-size:11.5px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.6px;margin:16px 10px 6px}
+nav button[data-tab]{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);padding:10px 12px;border-radius:9px;cursor:pointer;text-align:left}
+nav button[data-tab]:hover{background:#F6F1F9}
+nav button[data-tab].on{background:var(--p);color:#fff}
+nav button.sub{padding-left:34px;font-weight:500;font-size:14px}
+nav button.sub.on{background:#EDE4F3;color:var(--p);font-weight:700}
+nav .ic{width:18px;text-align:center;opacity:.8}
+nav .foot{margin-top:24px;padding:10px 12px;font-size:12px;color:var(--soft);border-top:1px solid var(--line)}
+.content{min-width:0}
+section{padding:20px 24px 40px;display:none}
+.hm td{padding:4px 2px;text-align:center;font-size:11.5px;border-bottom:0;font-variant-numeric:tabular-nums}
+.hm th{padding:4px 2px;text-align:center;font-size:11px}
+.hm td.name{text-align:left;padding-right:10px;white-space:nowrap;font-size:13px}
+.st{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.st-on{background:#E4F4EA;color:#1E7A44}.st-off{background:#EEE9F2;color:#7A6A86}.st-away{background:#FEEBDF;color:#C85A20}
+.stack{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--track)}
+.stack div{height:100%}
+details.box summary{cursor:pointer;font-weight:700;color:var(--p)}
+.ind td{padding:7px 10px}.ind tr.sec td{background:#F6F1F9;font-weight:800;color:var(--p);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+.ind td.lab{white-space:nowrap}.ind td.v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}.ind td.sq{text-align:right;color:var(--soft);white-space:nowrap}
+.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+.matrix tr.sec td{position:static}
+.stars{color:#F5854D;letter-spacing:1px;white-space:nowrap}
+.delta{font-size:12px;font-weight:700;white-space:nowrap}.delta.up{color:#1E7A44}.delta.down{color:var(--m)}.delta.flat{color:var(--soft)}
+.indpick{display:flex;flex-wrap:wrap;gap:6px}
+.indpick button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--p)}
+.indpick button.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:700}
+tr.pick{cursor:pointer}tr.pick.on td{background:#F3ECF8}
+.perbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-radius:12px;padding:10px 16px;margin-bottom:14px;box-shadow:0 1px 6px rgba(68,35,87,.06)}
+.perbar .pl{font-weight:800;color:var(--p);font-size:13.5px}
+.perbar .seg button{padding:7px 11px;font-size:13px}
+.perbar input[type=date]{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 8px;font:inherit;font-size:13.5px}
+.perbar .lbl{font-size:12.5px;color:var(--soft);margin-left:auto}
+.perbar.live .lbl b{color:#1E7A44}
+.squadsel{height:36px;border-radius:8px;border:0;background:#fff;color:var(--p);font:inherit;font-weight:800;font-size:14px;padding:0 10px;cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{font-size:12px;background:#EDE4F3;color:var(--p);padding:3px 10px;border-radius:20px;font-weight:600}
+.pc{font-weight:800}.pc.ok{color:#1E7A44}.pc.mid{color:#C85A20}.pc.bad{color:var(--m)}
+.kpi b.ok{color:#1E7A44}.kpi b.mid{color:#C85A20}.kpi b.bad{color:var(--m)}
+.sqgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:16px}
+.sqcard{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 1px 6px rgba(68,35,87,.06);border-top:5px solid var(--p);cursor:pointer}
+.sqcard:hover{box-shadow:0 4px 16px rgba(68,35,87,.15)}
+.sqcard h3{margin:0 0 4px;color:var(--p);font-size:18px}
+.sqcard .sqm{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:12px}
+.sqcard .sqm small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.sqcard .sqm b{font-size:22px;color:var(--p);font-variant-numeric:tabular-nums}
+.modal{position:fixed;inset:0;background:rgba(43,26,54,.45);display:none;align-items:flex-start;justify-content:center;z-index:60;overflow:auto;padding:40px 16px}
+.modal.on{display:flex}
+.modal .in{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:22px 24px}
+.sqed{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.sqed input[type=text]{height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-weight:700;width:100%}
+.sqed .list{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px;margin-top:8px;columns:2}
+.map{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 10px;align-items:center;max-width:520px;margin-top:10px}
+.map select{height:34px;border:1px solid var(--line);border-radius:8px;font:inherit;padding:0 8px}
+section.on{display:block}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:14px;padding:16px 18px;border-top:5px solid var(--p);box-shadow:0 1px 6px rgba(68,35,87,.06)}
+.kpi.alert{border-top-color:var(--m)}.kpi.warn{border-top-color:var(--o)}.kpi.mute{border-top-color:#B9A6C6}
+.kpi small{display:block;font-size:12.5px;color:var(--soft);font-weight:600}
+.kpi b{display:block;font-size:34px;line-height:1.1;font-weight:800;color:var(--p);margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi.alert b{color:var(--m)}.kpi.warn b{color:var(--o)}
+.kpi em{display:block;font-style:normal;font-size:12px;color:var(--soft);margin-top:2px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.cols.c3{grid-template-columns:2fr 1fr}
+.box{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 1px 6px rgba(68,35,87,.06);margin-bottom:16px}
+.cols .box{margin-bottom:0}
+.box h2{font-size:16px;margin:0 0 12px;color:var(--p);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box h2 small{font-size:12.5px;color:var(--soft);font-weight:500}
+.box h2 .sp{flex:1}
+.bars .r{display:grid;grid-template-columns:minmax(120px,38%) 1fr 54px;gap:10px;align-items:center;margin:7px 0}
+.bars .n{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bars .n.muted{color:#9A8CA4;font-style:italic}
+.bars .t{height:16px;background:var(--track);border-radius:5px;overflow:hidden}
+.bars .t div{height:100%;background:var(--p);border-radius:5px}
+.bars .t div.warn{background:var(--o)}.bars .t div.alert{background:var(--m)}.bars .t div.muted{background:#B9A6C6}
+.bars .v{text-align:right;font-weight:800;color:var(--p);font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:12px;color:var(--soft);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap;cursor:default}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#FAF7FC}
+td.subj{max-width:420px}
+tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.b-alert{background:#FCE3EE;color:var(--m)}.b-warn{background:#FEEBDF;color:#C85A20}.b-ok{background:#EDE6F2;color:var(--p)}
+.heat0{color:#B9A6C6}
+.fig{position:relative;height:280px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--soft)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.inl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--soft)}
+.inl input[type=number]{width:58px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 6px;font:inherit}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;font:inherit;font-size:12.5px;padding:6px 10px;cursor:pointer;color:var(--p)}
+.seg button.on{background:var(--p);color:#fff;font-weight:700}
+.empty{color:var(--soft);font-style:italic;padding:8px 0}
+.err{background:#FCE3EE;color:#9E0F4A;padding:12px 14px;border-radius:10px;margin-bottom:14px}
+.loading{color:var(--soft);padding:30px 0;text-align:center}
+.cmt{border-bottom:1px solid var(--line);padding:10px 0}
+.cmt p{margin:4px 0 0}
+.cmt .meta{font-size:12.5px;color:var(--soft)}
+/* popover de grupos */
+.pop{position:absolute;right:24px;top:58px;width:340px;background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 12px 40px rgba(43,26,54,.3);padding:14px;z-index:40;display:none}
+.pop.on{display:block}
+.pop input[type=text]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit}
+.pop .list{max-height:300px;overflow:auto;margin:8px 0}
+label.ck{display:flex;gap:8px;align-items:center;padding:4px 2px;cursor:pointer;font-size:14px}
+label.ck small{margin-left:auto;color:var(--soft)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:0;font:inherit;font-weight:700;cursor:pointer;background:var(--p);color:#fff}
+.btn.sec{background:#fff;color:var(--p);border:1px solid var(--p)}
+.btn.acc{background:var(--o)}
+/* relatórios */
+.rwrap{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}
+.rside{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 6px rgba(68,35,87,.06)}
+.rside h3{font-size:12px;color:var(--soft);margin:16px 0 6px;font-weight:700}
+.rside h3:first-child{margin-top:0}
+.rside input[type=text],.rside select,.rside textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px}
+.rside textarea{min-height:50px;resize:vertical}
+.rside .list{max-height:170px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs2 button{min-height:38px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:13px;cursor:pointer;color:var(--p)}
+.tabs2 button.on{background:var(--p);color:#fff;border-color:var(--p);font-weight:700}
+.ract{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.stagebox{position:relative}
+.stage{transform-origin:top left;position:absolute;top:0;left:0;box-shadow:0 4px 20px rgba(68,35,87,.15)}
+.preset{display:flex;gap:6px;align-items:center}
+.preset button{background:none;border:0;font:inherit;color:var(--p);cursor:pointer;padding:3px 0;text-align:left}
+.preset button:first-child{flex:1}
+.note{font-size:12.5px;color:var(--soft);margin:6px 0 0}
+.mini{background:none;border:0;padding:0;font:inherit;color:var(--p);font-weight:700;text-decoration:underline;cursor:pointer}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+
+/* ===================== visual 2026.12 — refinamento de layout */
+:root{--line:#EAE3EF;--bg:#F5F2F8;--soft:#76668A;--r:12px;--sh:0 1px 2px rgba(43,26,54,.04),0 2px 10px rgba(68,35,87,.05)}
+body{font-size:14px}
+.top{padding:10px 22px;gap:12px}
+.ctl select,.ctl button,.gbtn{height:34px}
+.squadsel{height:34px;min-width:190px}
+.shell{grid-template-columns:240px minmax(0,1fr);background:linear-gradient(90deg,#fff 0 239px,var(--line) 239px 240px,transparent 240px)}
+th.num{white-space:normal;vertical-align:bottom;line-height:1.3}
+tbody td:first-child{white-space:nowrap}
+nav{padding:12px 12px 20px;border-right:1px solid var(--line)}
+nav .grp{margin:18px 12px 6px;font-size:10.5px;letter-spacing:.9px;color:#A797B4}
+nav .grp:first-child{margin-top:6px}
+nav button[data-tab],nav button.sub{font-size:14px;font-weight:600;color:#4A3858;padding:8px 12px;margin:1px 0;border-radius:8px;padding-left:12px}
+nav button[data-tab]:hover{background:#F7F2FA}
+nav button[data-tab].on,nav button.sub.on{background:#F1E8F6;color:var(--p);font-weight:700;box-shadow:inset 3px 0 0 var(--p)}
+nav .ic{width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;opacity:1;color:#A08DB0;flex:none}
+nav .ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on .ic{color:var(--p)}
+nav .foot{margin:22px 4px 0;padding:12px 8px 0;line-height:1.5}
+/* cabeçalho de cada tela */
+.ph{display:flex;align-items:flex-end;gap:12px 20px;flex-wrap:wrap;padding:22px 28px 4px}
+.ph .eb{font-size:11px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--o)}
+.ph h1{margin:2px 0 0;font-size:23px;line-height:1.2;letter-spacing:-.3px;color:var(--p)}
+.ph p{margin:3px 0 0;color:var(--soft);font-size:13.5px}
+.ph .sqtag{display:inline-block;vertical-align:4px;margin-left:8px;font-size:12px;font-weight:700;background:#EDE4F3;color:var(--p);padding:3px 10px;border-radius:20px;letter-spacing:0}
+.ph .tools{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ph .perbar{margin:0;padding:0;background:transparent;box-shadow:none;border:0;gap:10px}
+.ph .perbar .pl{display:none}
+.ph .perbar .lbl{margin-left:0;order:-1}
+section{padding:14px 28px 44px}
+/* cartões */
+.box,.rside{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line)}
+.box{padding:18px 20px}
+.box h2{font-size:15.5px;letter-spacing:-.1px}
+.kpis{gap:12px}
+.kpi{border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--line);border-top:3px solid var(--p);padding:14px 18px}
+.kpi.alert{border-top-color:var(--m)}.kpi.warn{border-top-color:var(--o)}.kpi.mute{border-top-color:#C7B8D2}
+.kpi small{font-size:12px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;color:#8A7A98}
+.kpi b{font-size:32px;margin-top:6px}
+.perbar{border-radius:var(--r);border:1px solid var(--line);box-shadow:var(--sh)}
+/* controles segmentados */
+.seg{border:0;border-radius:9px;background:#EEE7F3;padding:3px;gap:2px}
+.seg button{background:transparent;border-radius:7px;color:#5B4A69;padding:6px 11px}
+.seg button.on{background:#fff;color:var(--p);font-weight:700;box-shadow:0 1px 3px rgba(43,26,54,.16)}
+.perbar .seg button{padding:6px 11px}
+.tabs2 button{border-radius:9px}
+.btn{border-radius:9px}
+/* tabelas */
+th{font-size:11px;text-transform:uppercase;letter-spacing:.45px;font-weight:700;color:#8A7A98;background:#FBF9FC;border-bottom:1px solid var(--line);padding:9px 10px}
+td{border-bottom:1px solid #F1ECF4}
+tr:hover td{background:#FBF7FD}
+.ind tr.sec td{background:#F7F2FA;font-size:11.5px;letter-spacing:.7px;cursor:pointer;user-select:none;border-bottom:1px solid var(--line)}
+.ind tr.sec td::before{content:"▾";display:inline-block;width:16px;color:#A08DB0;transition:transform .15s}
+.ind tr.sec.closed td::before{transform:rotate(-90deg)}
+.ind tr.hid{display:none}
+.matrix th:first-child,.matrix td:first-child{box-shadow:1px 0 0 var(--line)}
+/* squads */
+.sqgrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.sqcard{border:1px solid var(--line);border-top:3px solid var(--p);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px 14px;display:flex;flex-direction:column;transition:box-shadow .15s,transform .15s}
+.sqcard.hot{border-top-color:var(--m)}
+.sqcard:hover{box-shadow:0 8px 24px rgba(68,35,87,.13);transform:translateY(-1px)}
+.sqh{display:flex;align-items:baseline;gap:8px}
+.sqh h3{margin:0;font-size:17px;color:var(--p)}
+.sqh .go{margin-left:auto;font-size:12px;font-weight:700;color:var(--o);opacity:0;transition:opacity .15s}
+.sqcard:hover .sqh .go{opacity:1}
+.sqg{font-size:12px;color:var(--soft);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqhero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.sqhero>div{background:#F8F4FA;border-radius:10px;padding:10px 12px}
+.sqhero>div.bad{background:#FDEEF4}
+.sqhero small,.sqfoot small,.sqmeter small{display:block;font-size:11px;font-weight:700;color:#8A7A98;text-transform:uppercase;letter-spacing:.45px}
+.sqhero b{display:block;font-size:30px;line-height:1.1;color:var(--p);font-variant-numeric:tabular-nums;margin-top:2px}
+.sqhero .bad b{color:var(--m)}
+.sqmeter{margin:8px 0}
+.sqmeter .mt{display:flex;align-items:baseline}
+.sqmeter .mt b{margin-left:auto;font-size:14px}
+.sqmeter .tr{height:7px;background:var(--track);border-radius:5px;overflow:hidden;margin-top:5px}
+.sqmeter .tr div{height:100%;border-radius:5px;background:var(--p)}
+.sqmeter .tr div.ok{background:#2E9A5B}.sqmeter .tr div.mid{background:var(--o)}.sqmeter .tr div.bad{background:var(--m)}
+.sqfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid #F1ECF4}
+.sqfoot b{font-size:17px;color:var(--p);font-variant-numeric:tabular-nums}
+.sqfoot em{display:block;font-style:normal;font-size:12px;color:var(--soft)}
+
+.sech{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:#8A7A98;margin:6px 2px 10px;font-weight:800}
+.orgcard{border-top-color:var(--o)}.orgcard.hot{border-top-color:var(--m)}
+.sqcol{display:flex;flex-direction:column;gap:10px}
+.orgmini{position:relative;background:#fff;border:1px solid var(--line);border-left:4px solid var(--o);border-radius:var(--r);box-shadow:var(--sh);padding:10px 16px 12px;cursor:pointer;transition:box-shadow .15s}
+.orgmini.hot{border-left-color:var(--m)}
+.orgmini:hover{box-shadow:0 8px 24px rgba(68,35,87,.13)}
+.orgmini:hover .go{opacity:1}
+.orgmini .tag{font-size:10.5px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--o)}
+.orgmini h3{margin:1px 0 8px;font-size:15.5px;color:var(--p)}
+.orgmini .om{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.orgmini .om small{display:block;font-size:11.5px;font-weight:600;color:#8A7A98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orgmini .om b{font-size:16px;color:var(--p);font-variant-numeric:tabular-nums}
+.orgmini .om b.bad{color:var(--m)}
+.sqgrid.fill{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+/* seletor de squad */
+.sqpick{display:flex;align-items:center;gap:10px;height:38px;min-width:240px;max-width:380px;padding:0 12px 0 10px;border-radius:9px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font:inherit;cursor:pointer;text-align:left}
+.sqpick:hover,.sqpick.open{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55)}
+.sqpick .ico{width:26px;height:26px;border-radius:7px;background:var(--o);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.sqpick .ico svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sqpick .tx{display:flex;flex-direction:column;line-height:1.15;overflow:hidden;flex:1}
+.sqpick .tx small{font-size:10.5px;opacity:.75;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.sqpick .tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqpick .car{opacity:.8;font-size:11px}
+.pop{position:fixed;right:auto;width:380px;max-width:calc(100vw - 24px);padding:10px;border-radius:14px;box-shadow:0 18px 50px rgba(43,26,54,.32);max-height:calc(100vh - 80px);overflow:auto}
+.poph{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#A797B4;padding:6px 10px 4px}
+.sqrow{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;font:inherit;text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--ink)}
+.sqrow:hover,.sqrow:focus-visible{background:#F6F1F9;outline:none}
+.sqrow.on{background:#F1E8F6}
+.sqrow .dot{width:9px;height:9px;border-radius:50%;background:#D8CCE1;flex:none}
+.sqrow.on .dot{background:var(--p);box-shadow:0 0 0 3px #E2D3EC}
+.sqrow .nm{flex:1;overflow:hidden}
+.sqrow .nm b{display:block;font-size:14px;color:var(--p)}
+.sqrow .nm small{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sqrow .ct{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap;text-align:right}
+.sqrow .ct b{display:block;font-size:15px;color:var(--p)}
+.sqrow .ct b.bad{color:var(--m)}
+.gcustom{border-top:1px solid var(--line);margin-top:6px;padding:8px 10px 2px}
+.gcustom summary{cursor:pointer;font-weight:700;color:var(--p);font-size:13.5px;padding:4px 0}
+.gcustom summary small{color:var(--soft);font-weight:500}
+.gcustom input[type=text]{margin-top:8px}
+.popf{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:6px;padding:10px 10px 4px}
+#refresh{display:inline-flex;align-items:center;gap:7px}
+#refresh svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#refresh.spin svg{animation:spin .9s linear infinite}
+#refresh:disabled{opacity:.85;cursor:progress}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1400px){.top h1{display:none}}
+@media(max-width:1000px){.cols,.cols.c3,.rwrap{grid-template-columns:1fr}.top h1{display:none}.shell{grid-template-columns:1fr}nav{position:static;height:auto;display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid var(--line)}nav button{width:auto}nav .grp,nav .foot{display:none}nav button.sub{padding-left:12px}nav button[data-tab]{width:auto;box-shadow:none}nav .ic{display:none}nav{padding:8px 12px}.shell{background:none}.ph{padding:16px 16px 0}section{padding:12px 16px 40px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">access<span>tage</span></div>
+  <h1>Painel de Operações · Zendesk</h1>
+  <span id="conn" class="pill">conectando…</span>
+  <span class="sp"></span>
+  <div class="ctl">
+    <select class="squadsel" id="squadSel" title="Squad que você está acompanhando" style="display:none"></select>
+    <button class="sqpick" id="gbtn" title="Escolher squad ou grupos" aria-haspopup="true"></button>
+
+    <button class="solid" id="refresh" title="Buscar os dados de novo na Zendesk agora"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>Atualizar</span></button>
+    <span class="stamp" id="stamp"></span>
+  </div>
+</div>
+<div class="stripe"><div style="background:#442357"></div><div style="background:#F5854D"></div><div style="background:#DD1769"></div></div>
+
+<div class="pop" id="pop" role="dialog" aria-label="Escolher squad">
+  <div class="poph">Squads</div>
+  <div id="sqRows"></div>
+  <details id="gcustom" class="gcustom"><summary>Grupos personalizados <small id="gcount"></small></summary>
+    <input type="text" id="gsearch" placeholder="Filtrar grupos…">
+    <div class="list" id="glist"></div>
+    <div style="display:flex;gap:8px;justify-content:space-between">
+      <button class="btn sec" id="gall">Limpar</button>
+      <button class="btn" id="gapply">Aplicar grupos</button>
+    </div>
+    <p class="note">Sem nenhum marcado, o painel considera todos os grupos da conta.</p>
+  </details>
+  <div class="popf"><button class="mini" id="sqEdit2">Configurar squads</button><span class="note" style="margin:0">Esc fecha</span></div>
+</div>
+
+<div class="shell">
+<nav id="nav">
+  <div class="grp">Acompanhamento</div>
+  <button data-tab="squad"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Visão do squad</button>
+  <button data-tab="org"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5M9 10h.01M15 10h.01M9 13h.01M15 13h.01"/></svg></span>Clientes em destaque</button>
+  <button data-tab="agent"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>Visão por analista</button>
+  <button data-tab="monthly"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></span>Evolução mensal</button>
+  <button data-tab="ops"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span>Operação</button>
+  <div class="grp">Produtividade</div>
+  <button data-tab="prod"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Criados × resolvidos</button>
+  <button data-tab="activity"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span>Atividade nos tickets</button>
+  <button data-tab="avail"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg></span>Disponibilidade</button>
+  <div class="grp">Qualidade</div>
+  <button data-tab="times"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span>Tempos</button>
+  <button data-tab="csat"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2.2 4 2.2s3-.7 4-2.2M9 9.5h.01M15 9.5h.01"/></svg></span>Satisfação</button>
+  <div class="grp">Comunicação</div>
+  <button data-tab="rep"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span>Relatórios (imagem)</button>
+  <div class="foot"><span id="navfoot"></span><br><button class="mini" id="sqEdit" style="margin-top:6px">Configurar squads</button></div>
+</nav>
+<div class="content">
+<header class="ph" id="ph"></header>
+
+<section id="tab-squad"></section>
+<section id="tab-org"></section>
+<section id="tab-agent"></section>
+<section id="tab-monthly"></section>
+<section id="tab-ops"></section>
+<section id="tab-prod"></section>
+<section id="tab-activity"></section>
+<section id="tab-avail"></section>
+<section id="tab-times"></section>
+<section id="tab-csat"></section>
+<section id="tab-rep">
+  <div class="rwrap">
+    <div class="rside">
+      <h3>Modelos salvos</h3><div id="presets" class="note">Nenhum modelo salvo ainda.</div>
+      <h3>Tipo de relatório</h3>
+      <div class="tabs2" id="rtypes"><button data-t="squad">Status × responsável</button><button data-t="group">Por grupo</button><button data-t="person">Individual</button><button data-t="fields">Campos</button></div>
+      <h3>Título e mensagem</h3>
+      <input type="text" id="rtitle" placeholder="Vazio = nome do squad selecionado">
+      <textarea id="rmsg" style="margin-top:6px" placeholder="Mensagem opcional"></textarea>
+      <div id="rpersonBox"><h3>Responsável</h3><select id="rperson"></select></div>
+      <h3>Status incluídos</h3><div class="list" id="rstatuses"></div>
+      <div id="rfieldsBox"><h3>Campos personalizados</h3><div class="list" id="rfields"></div></div>
+      <div id="rgroupsBox"><h3>Dividir os quadros por</h3><select id="rSplit"></select><p class="note" id="rSplitNote" style="color:#DD1769"></p>
+      <h3>Quadros</h3><label class="ck"><input type="checkbox" id="optMerge"> Unificar os grupos num único quadro</label><div id="rgroups"></div><p class="note">Dê o nome de cada quadro e marque os status que entram, na ordem desejada (↑ ↓). Status marcados aparecem mesmo com zero. Salve como modelo para reutilizar.</p></div>
+      <h3>Opções</h3>
+      <label class="ck"><input type="checkbox" id="optSla"> Quadro "Fora do SLA"</label>
+      <div id="rSlaPick"></div>
+      <label class="ck"><input type="checkbox" id="optUn"> Mostrar "Não atribuído"</label>
+      <label class="ck"><input type="checkbox" id="optEmpty"> Mostrar "Não preenchido"</label>
+      <label class="ck"><input type="checkbox" id="optTotal"> Total no cabeçalho</label>
+      <label class="ck"><input type="checkbox" id="optZero"> Mostrar status com zero</label>
+      <h3>Logo</h3>
+      <div style="display:flex;gap:6px;align-items:center"><input type="file" id="logoIn" accept="image/*" style="font-size:12px;flex:1"><button class="btn sec" id="logoRm" style="height:32px">Remover</button></div>
+      <h3>Salvar como modelo</h3>
+      <div style="display:flex;gap:6px"><input type="text" id="pname" placeholder="Nome do modelo"><button class="btn sec" id="psave">Salvar</button></div>
+      <p class="note">O modelo guarda também os grupos selecionados.</p>
+    </div>
+    <div>
+      <div class="ract"><button class="btn acc" id="copy">Copiar imagem (colar no Teams)</button><button class="btn" id="png">Baixar PNG</button><button class="btn sec" id="csv">Baixar CSV dos tickets</button></div>
+      <div class="stagebox" id="stagebox"><div class="stage" id="stage"></div></div>
+    </div>
+  </div>
+</section>
+</div></div>
+<div class="modal" id="sqModal"><div class="in">
+  <h2 style="margin:0 0 4px;color:#442357">Squads</h2>
+  <p class="note" style="margin:0 0 8px">Defina quais grupos da Zendesk formam cada squad. O cadastro fica salvo no arquivo <code>squads.json</code>, na pasta do painel.</p>
+  <div id="sqList"></div>
+  <div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px"><button class="btn sec" id="sqAdd">+ Novo squad</button><span><button class="btn sec" id="sqCancel">Cancelar</button> <button class="btn" id="sqSave">Salvar</button></span></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+// ====================================================================== utilidades
+const PAGE_VERSION = "2026.12.03-cliente";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS = { get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
+const nf = n => Number(n||0).toLocaleString("pt-BR");
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const hm = d => d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+const UN = "Não atribuído", EMPTY = "Não preenchido";
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),2400); }
+function dur(m){ if(m==null||isNaN(m)) return "—"; m=Math.round(m); if(m<60) return m+" min"; if(m<1440){const h=Math.floor(m/60),r=m%60; return h+"h"+(r?" "+r+"min":"");} const d=Math.floor(m/1440),h=Math.floor((m%1440)/60); return d+"d"+(h?" "+h+"h":""); }
+function rel(iso){ if(!iso) return "—"; const diff=(new Date(iso)-Date.now())/60000, a=Math.abs(diff); const s=a<60?Math.round(a)+" min":a<1440?Math.round(a/60)+" h":Math.round(a/1440)+" d"; return diff<0?"há "+s:"em "+s; }
+const median = a => { if(!a.length) return null; const s=[...a].sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; };
+const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+const dayKey = iso => { const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const link = (id,url) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">#${esc(id)}</a>` : `#${esc(id)}`;
+function countBy(list, fn, w){ const m=new Map(); list.forEach(t=>{const k=fn(t); m.set(k,(m.get(k)||0)+(w?w(t):1));}); return m; }
+function barList(map, opts={}){
+  const last = opts.last, rows=[...map.entries()].sort((a,b)=>(a[0]===last)-(b[0]===last)||b[1]-a[1]).slice(0,opts.max||50);
+  if(!rows.length) return '<div class="empty">Sem dados</div>';
+  const mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<div class="bars">${rows.map(([k,v])=>{const c=k===last?"muted":(opts.cls?opts.cls(k):""); return `<div class="r"><span class="n ${c}" title="${esc(k)}">${esc(k)}</span><div class="t"><div class="${c}" style="width:${Math.max(v/mx*100,1.5)}%"></div></div><span class="v">${opts.fmt?opts.fmt(v):nf(v)}</span></div>`;}).join("")}</div>`;
+}
+const kpi = (label,val,cls="",note="") => `<div class="kpi ${cls}"><small>${esc(label)}</small><b>${val}</b>${note?`<em>${note}</em>`:""}</div>`;
+const isWarn = s => /primeira resposta/i.test(s);
+
+// ====================================================================== estado
+let SQUADS=[], OV={}, AG=null, MN=null, META=null, OPEN=null, PERIOD=null, CSAT=null, ACT=null, AV=null, AVCSV=null, STOPTS=null, avSel=new Set();
+const DEF = { per:{}, groups:[], squad:"__all", agent:"__all", mMonths:6, mWho:"__squad", mInd:"sla_in_pct", days:1, avSrc:"panel", tab:"squad", business:false, staleDays:3, soonHours:2, csatFilter:"bad",
+  r:{ type:"squad", title:"", msg:"", statuses:null, fields:[], person:"", optSla:true, optUn:true, optEmpty:true, optTotal:true, optZero:false } };
+let S = Object.assign({}, DEF, LS.get("op_state", {})); S.r = Object.assign({}, DEF.r, S.r||{});
+let LOGO = LS.get("zr_logo", null);
+const save = () => LS.set("op_state", S);
+const gName = id => (META.groups.find(g=>g.id===id)||{}).name || (id?("Grupo "+id):"Sem grupo");
+const gq = () => S.groups.join(",");
+
+async function apiPost(path, body){
+  const r = await fetch(path,{method:"POST",headers:{"Content-Type":"application/json","X-Painel":"1"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>({error:`Resposta inválida do servidor (código ${r.status}). Confira se o app.py é da versão mais nova.`}));
+  if(!r.ok || j.error){ const e=new Error(j.error || ("Erro "+r.status)); e.needsAuth=!!j.needs_auth; throw e; }
+  return j;
+}
+async function api(path){
+  const r = await fetch(path); const j = await r.json().catch(()=>({error: r.status===404
+    ? "O servidor do painel não reconheceu este pedido (versão do app.py diferente da página). Feche todas as janelas do painel e abra pelo iniciar.bat da pasta mais nova; depois recarregue com Ctrl+F5."
+    : `Resposta inválida do servidor (código ${r.status}). Veja a mensagem na janela preta do painel.`}));
+  if(!r.ok || j.error){ const e=new Error(j.error || ("Erro "+r.status)); e.needsAuth=!!j.needs_auth; throw e; }
+  return j;
+}
+
+// ====================================================================== carregamento
+let lastLoad = 0, timer = null;
+// ---------------- período por tela
+const PERTABS=["org","agent","prod","activity","avail","times","csat"];
+const todayKey = () => dayKey(new Date());
+const perOf = tab => tab==="squad" ? {d:1} : ((S.per||{})[tab] || {d:1});
+const qsOf = tab => { const p=perOf(tab); return p.d==="c" ? `start=${p.s}&end=${p.e}` : `days=${p.d}`; };
+const perKey = tab => qsOf(tab);
+const fmtD = k => k.slice(8,10)+"/"+k.slice(5,7)+"/"+k.slice(0,4);
+const perLabel = tab => { const p=perOf(tab); return p.d==="c" ? (p.s===p.e?fmtD(p.s):`${fmtD(p.s)} a ${fmtD(p.e)}`) : p.d===1 ? "hoje" : `últimos ${p.d} dias`; };
+const perLive = tab => { const p=perOf(tab); return p.d==="c" ? p.e>=todayKey() : true; };
+function perBar(tab){
+  const p=perOf(tab), c=p.d==="c";
+  const ds = c ? p.s : (()=>{ const d=new Date(); d.setDate(d.getDate()-6); return dayKey(d); })(), de = c ? p.e : todayKey();
+  return `<div class="perbar ${p.d===1?"live":""}"><span class="pl">Período</span>
+    <span class="seg">${[[1,"Hoje"],[7,"7 dias"],[14,"14 dias"],[30,"30 dias"],[60,"60 dias"],[90,"90 dias"],["c","Personalizado"]].map(([v,l])=>`<button data-pd="${v}" class="${String(p.d)===String(v)?"on":""}">${l}</button>`).join("")}</span>
+    <span class="pbCustom" style="display:${c?"inline-flex":"none"};gap:6px;align-items:center">de <input type="date" class="pbS" value="${ds}" max="${todayKey()}"> até <input type="date" class="pbE" value="${de}" max="${todayKey()}"> <button class="btn pbGo" style="height:34px">Aplicar</button></span>
+    <span class="lbl">${p.d===1?"<b>● tempo real</b> · ":""}${esc(perLabel(tab))}</span></div>`;
+}
+function attachPerBar(tab){
+  if(!PERTABS.includes(tab)) return;
+  const sec=$("#phTools"); if(!sec || sec.querySelector(".perbar")) return;
+  sec.insertAdjacentHTML("afterbegin", perBar(tab));
+  const bar=sec.querySelector(".perbar"), q=c=>bar.querySelector(c);
+  bar.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{
+    if(b.dataset.pd==="c"){ q(".pbCustom").style.display="inline-flex"; bar.querySelectorAll("[data-pd]").forEach(x=>x.classList.toggle("on",x===b)); return; }
+    S.per=S.per||{}; S.per[tab]={d:+b.dataset.pd}; save(); load(); });
+  q(".pbGo").onclick=()=>{ const a=q(".pbS").value, z=q(".pbE").value;
+    if(!a||!z){ toast("Escolha as duas datas."); return; }
+    if(a>z){ toast("A data inicial precisa ser anterior à final."); return; }
+    if(z>todayKey()){ toast("A data final não pode estar no futuro."); return; }
+    if((new Date(z)-new Date(a))/864e5>400){ toast("O período pode ter no máximo 400 dias."); return; }
+    S.per=S.per||{}; S.per[tab]={d:"c",s:a,e:z}; save(); load(); };
+}
+const isLive = () => ["squad","ops","rep","avail"].includes(S.tab) || (PERTABS.includes(S.tab) && perOf(S.tab).d===1);
+const refreshMs = () => S.tab==="monthly" ? 30*60*1000 : isLive() ? 60*1000 : (PERTABS.includes(S.tab) && !perLive(S.tab)) ? 30*60*1000 : 5*60*1000;
+async function load(force=false, soft=false){
+  const tab = S.tab, f = force?"&force=1":"";
+  const again = force || soft;
+  const sec = $("#tab-"+tab);
+  try{
+    if(tab==="squad"){
+      const list = S.squad==="__all" ? SQUADS : S.squad==="__custom" ? [{name:"Grupos selecionados", group_ids:S.groups, group_names:S.groups.map(gName), missing:[]}] : SQUADS.filter(q=>q.name===S.squad);
+      const need = list.filter(q=>again || !OV[q.name] || OV[q.name]._k!==q.group_ids.join(",")+"|hoje");
+      if(need.length && !list.some(q=>OV[q.name])) sec.innerHTML='<div class="loading">Montando a visão do squad… Na primeira vez, o cálculo de SLA pode levar alguns minutos (a Zendesk limita essa consulta a 10 chamadas por minuto).</div>';
+      await Promise.all(need.map(async q=>{
+        const g=q.group_ids.join(",");
+        const [op,pe,sl,cs]=await Promise.all([api(`/api/open?groups=${g}&sla=1${f}`), api(`/api/period?groups=${g}&days=1${f}`),
+          api(`/api/sla?groups=${g}&days=1${f}`).catch(e=>({error:e.message})), api(`/api/csat?groups=${g}&days=1${f}`).catch(e=>({ratings:[], error:e.message}))]);
+        OV[q.name]={open:op, period:pe, sla:sl, csat:cs, _k:q.group_ids.join(",")+"|hoje"};
+      }));
+    } else if(tab==="monthly"){
+      const now=new Date(), first=new Date(now.getFullYear(), now.getMonth()-(S.mMonths-1), 1), days=Math.floor((now-first)/864e5)+1;
+      const k=gq()+"|"+S.mMonths;
+      if(!MN || again || MN._k!==k){ if(!MN||MN._k!==k) sec.innerHTML=`<div class="loading">Buscando ${S.mMonths} meses de dados… Na primeira vez pode levar alguns minutos (são muitos tickets e a Zendesk limita as consultas de SLA a 10 por minuto). Depois os dados ficam guardados e esta tela atualiza a cada 30 minutos.</div>`;
+        const g=gq();
+        const [pe,sl,cs]=await Promise.all([api(`/api/period?groups=${g}&days=${days}${f}`), api(`/api/sla?groups=${g}&days=${days}${f}`).catch(e=>({error:e.message, by_month:{}})), api(`/api/csat?groups=${g}&days=${days}${f}`).catch(e=>({ratings:[], error:e.message}))]);
+        MN={period:pe, sla:sl, csat:cs, first, _k:k}; }
+    } else if(tab==="org"){
+      const k=gq()+"|"+perKey("org");
+      if(!ORG || again || ORG._k!==k){ if(!ORG||ORG._k!==k) sec.innerHTML='<div class="loading">Buscando os indicadores da organização… Na primeira vez, o SLA de períodos longos pode levar alguns minutos.</div>';
+        const g=gq(), d=qsOf("org");
+        const [op,pe,sl,cs]=await Promise.all([api(`/api/open?groups=${g}&sla=1${f}`), api(`/api/period?groups=${g}&${d}${f}`),
+          api(`/api/sla?groups=${g}&${d}${f}`).catch(e=>({error:e.message})), api(`/api/csat?groups=${g}&${d}${f}`).catch(e=>({ratings:[], error:e.message}))]);
+        ORG={open:op, period:pe, sla:sl, csat:cs, _k:k}; }
+    } else if(tab==="agent"){
+      const k=gq()+"|"+perKey("agent");
+      if(!AG || again || AG._k!==k){ if(!AG||AG._k!==k) sec.innerHTML='<div class="loading">Calculando os indicadores dos analistas… Na primeira vez, o SLA de períodos longos pode levar alguns minutos.</div>';
+        const g=gq(), d=qsOf("agent");
+        const [op,pe,sl,cs]=await Promise.all([api(`/api/open?groups=${g}&sla=1${f}`), api(`/api/period?groups=${g}&${d}${f}`),
+          api(`/api/sla?groups=${g}&${d}${f}`).catch(e=>({error:e.message})), api(`/api/csat?groups=${g}&${d}${f}`).catch(e=>({ratings:[], error:e.message}))]);
+        AG={open:op, period:pe, sla:sl, csat:cs, _k:k}; }
+    } else if(tab==="ops"||tab==="rep"){
+      if(!OPEN || again || OPEN._k!==gq()){ if(tab==="ops" && (!OPEN||OPEN._k!==gq())) sec.innerHTML='<div class="loading">Buscando tickets em aberto…</div>';
+        OPEN = await api(`/api/open?groups=${gq()}&sla=1${f}`); OPEN._k=gq(); }
+    } else if(tab==="prod"||tab==="times"){
+      const k=gq()+"|"+perKey(tab)+"|"+S.business;
+      if(!PERIOD || again || PERIOD._k!==k){ if(!PERIOD||PERIOD._k!==k) sec.innerHTML='<div class="loading">Buscando tickets do período… (pode levar alguns segundos)</div>';
+        PERIOD = await api(`/api/period?groups=${gq()}&${qsOf(tab)}&business=${S.business?1:0}${f}`); PERIOD._k=k; }
+    } else if(tab==="activity"){
+      const k=gq()+"|"+perKey("activity");
+      if(!ACT || again || ACT._k!==k){ if(!ACT||ACT._k!==k) sec.innerHTML='<div class="loading">Buscando as atualizações feitas nos tickets… Na primeira vez, períodos longos podem levar alguns minutos (a Zendesk limita essa consulta a 10 chamadas por minuto). Depois, só o que mudou é buscado.</div>';
+        ACT = await api(`/api/activity?groups=${gq()}&${qsOf("activity")}${f}`); ACT._k=k; }
+    } else if(tab==="avail"){
+      const k=gq()+"|"+perKey("avail");
+      if(!AV || again || AV._k!==k){ if(!AV||AV._k!==k) sec.innerHTML='<div class="loading">Buscando o status dos analistas…</div>';
+        AV = await api(`/api/availability?groups=${gq()}&${qsOf("avail")}`); AV._k=k; }
+      if(!STOPTS) STOPTS = await api("/api/status_options").catch(e=>({enabled:false,reason:"api",message:e.message}));
+    } else if(tab==="csat"){
+      const k=gq()+"|"+perKey("csat");
+      if(!CSAT || again || CSAT._k!==k){ if(!CSAT||CSAT._k!==k) sec.innerHTML='<div class="loading">Buscando avaliações…</div>';
+        CSAT = await api(`/api/csat?groups=${gq()}&${qsOf("csat")}${f}`); CSAT._k=k; }
+    }
+    lastLoad = Date.now(); render();
+  }catch(e){ if(e.needsAuth){ showConnect(e.message); return; } sec.innerHTML = `<div class="err">${esc(e.message)}</div>`; attachPerBar(tab); }
+  stamp();
+}
+function stamp(){
+  if(!lastLoad){ $("#stamp").textContent=""; return; }
+  const left = Math.max(0, refreshMs()-(Date.now()-lastLoad)), m=Math.floor(left/60000), s=Math.floor(left%60000/1000);
+  $("#stamp").textContent = `${isLive()?"● tempo real · ":""}atualizado ${new Date(lastLoad).toLocaleTimeString("pt-BR")} · próxima em ${m}:${String(s).padStart(2,"0")}`; $("#stamp").title="Última atualização";
+}
+let busy=false;
+setInterval(async()=>{ stamp(); if(lastLoad && !busy && Date.now()-lastLoad>=refreshMs() && !document.hidden){ busy=true; try{ await load(false, true); } finally{ busy=false; } } }, 1000);
+
+const PAGES={
+  squad:["Acompanhamento","Visão do squad","Situação de cada squad em tempo real: fila, SLA e satisfação de hoje."],
+  org:["Acompanhamento","Clientes em destaque","Indicadores de atendimento da organização: fila, SLA, resolvidos, tempos e satisfação."],
+  agent:["Acompanhamento","Visão por analista","Indicadores de cada analista e quanto ele representa do time."],
+  monthly:["Acompanhamento","Evolução mensal","Comparativo mês a mês dos indicadores, com gráfico."],
+  ops:["Acompanhamento","Operação","Fila em aberto, SLA vencido ou a vencer e tickets parados, em tempo real."],
+  prod:["Produtividade","Criados × resolvidos","Entrada e saída de tickets no período."],
+  activity:["Produtividade","Atividade nos tickets","Atualizações feitas por cada analista ao longo do dia."],
+  avail:["Produtividade","Disponibilidade","Status dos analistas na Zendesk e tempo em cada status."],
+  times:["Qualidade","Tempos","Tempos médios de 1ª resposta, espera e resolução."],
+  csat:["Qualidade","Satisfação","Avaliações de CSAT, notas e comentários dos clientes."],
+  rep:["Comunicação","Relatórios (imagem)","Monte a imagem do cenário de tickets para colar no Teams."]
+};
+function renderHead(){
+  const pg=PAGES[S.tab]||["","",""], h=$("#ph"); if(!h) return;
+  const sq=S.squad==="__all"?"Todos os squads":S.squad==="__custom"?"Grupos selecionados":(S.squad||"");
+  h.innerHTML=`<div><div class="eb">${esc(pg[0])}</div><h1>${esc(pg[1])}${sq?`<span class="sqtag">${esc(sq)}</span>`:""}</h1><p>${esc(pg[2])}</p></div><div class="tools" id="phTools"></div>`;
+}
+// seções recolhíveis nas tabelas de indicadores
+function applyCollapse(root){
+  S.closed=S.closed||{};
+  root.querySelectorAll("table.ind").forEach(tb=>{
+    let cur=null;
+    tb.querySelectorAll("tbody tr").forEach(tr=>{
+      if(tr.classList.contains("sec")){ cur=tr.textContent.trim(); tr.classList.toggle("closed",!!S.closed[cur]);
+        tr.onclick=()=>{ const k=tr.textContent.trim(); S.closed[k]=!S.closed[k]; save(); applyCollapse(root); }; }
+      else if(cur!==null) tr.classList.toggle("hid",!!S.closed[cur]);
+    });
+  });
+}
+function render(){
+  renderHead();
+  document.querySelectorAll("nav button[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===S.tab));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on", s.id==="tab-"+S.tab));
+  const _t=S.tab; ({squad:renderSquad, org:renderOrg, agent:renderAgent, monthly:renderMonthly, ops:renderOps, prod:renderProd, activity:renderActivity, avail:renderAvail, times:renderTimes, csat:renderCsat, rep:renderRep})[S.tab](); attachPerBar(_t); const _sec=$("#tab-"+_t); if(_sec) applyCollapse(_sec);
+}
+
+// ====================================================================== regra de "fora do SLA"
+const norm_ = x => String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function slaStatuses(){
+  if(Array.isArray(S.slaStatuses)) return S.slaStatuses;
+  const all=(META&&META.statuses||[]).map(x=>x.label); const ea=all.find(x=>norm_(x)==="em atendimento");
+  return ea ? [ea] : null;   // null = todos os status
+}
+const inRule = t => { const l=slaStatuses(); return !l || l.includes(t.status); };
+const fora = t => !!t.sla_breached && inRule(t);
+const slaRuleTxt = () => { const l=slaStatuses(); return !l ? "todos os status" : l.length===1 ? `só "${l[0]}"` : `só ${l.length} status`; };
+function slaPicker(){
+  const all=[...new Set([...(META.statuses||[]).filter(x=>x.active!==false).map(x=>x.label), ...((OPEN&&OPEN.tickets)||[]).map(t=>t.status)])];
+  const sel=slaStatuses()||all;
+  return `<details class="slapick" style="margin-top:6px"><summary class="note" style="cursor:pointer">"Fora do SLA" considera ${esc(slaRuleTxt())} · alterar</summary>
+    <div class="list" style="margin-top:6px">${all.map(x=>`<label class="ck"><input type="checkbox" value="${esc(x)}" ${sel.includes(x)?"checked":""}> ${esc(x)}</label>`).join("")}</div>
+    <p class="note">Vale para todas as telas: Visão do squad, Operação e Relatórios.</p></details>`;
+}
+function bindSlaPicker(root){
+  root.querySelectorAll(".slapick input").forEach(i=>i.onchange=()=>{ const box=i.closest(".slapick"); S.slaStatuses=[...box.querySelectorAll("input:checked")].map(x=>x.value); save(); const sm=box.querySelector("summary"); if(sm) sm.textContent=`"Fora do SLA" considera ${slaRuleTxt()} · alterar`; render(); });
+}
+
+// ====================================================================== VISÃO DO SQUAD
+const PR={urgent:"Urgente",high:"Alta",normal:"Normal",low:"Baixa"};
+const pcOf = o => o && (o.met+o.breached) ? Math.round(o.met/(o.met+o.breached)*100) : null;
+const pcCls = v => v==null?"":v>=90?"ok":v>=75?"mid":"bad";
+const pcTxt = v => v==null?"—":v+"%";
+function squadStats(o){
+  const T=o.open.tickets, now=Date.now();
+  const R=o.period.solved, C=o.period.created, rp=R.map(t=>t.reply_min).filter(v=>v!=null);
+  const A=(o.csat.ratings||[]), good=A.filter(r=>r.score==="good").length;
+  return { open:T.length, breached:T.filter(t=>fora(t)).length, soon:T.filter(t=>!t.sla_breached&&inRule(t)&&t.sla_next&&(new Date(t.sla_next)-now)<=S.soonHours*3600e3).length,
+    un:T.filter(t=>!t.assignee).length, created:C.length, solved:R.length, rpMed:mean(rp),
+    first:pcOf(o.sla.first), all:pcOf(o.sla.total), csat:A.length?pct(good,A.length):null, csatN:A.length, csatGood:good, csatBad:A.length-good };
+}
+function policyBox(sl){
+  if(sl.error && !(sl.policies||[]).length) return `<div class="note">Não foi possível ler as políticas de SLA: ${esc(sl.error)} (exige usuário administrador).</div>`;
+  const pols=sl.policies||[];
+  if(!pols.length) return '<div class="empty">Nenhuma política de SLA da Zendesk se aplica a estes grupos.</div>';
+  const prs=["urgent","high","normal","low"];
+  return pols.map(p=>{ const ms=[...new Set(p.metrics.map(m=>m.metric))];
+    return `<div style="margin-bottom:12px"><b style="color:#442357">${esc(p.title)}</b> <span class="note">${p.group_ids.length?"":"(vale para todos os grupos)"}</span>
+    <div class="scroll"><table><thead><tr><th>Meta</th>${prs.map(x=>`<th class="num">${PR[x]}</th>`).join("")}<th>Contagem do tempo</th></tr></thead><tbody>
+    ${ms.map(m=>{ const row=p.metrics.filter(x=>x.metric===m); const bh=row.some(x=>x.business_hours); return `<tr><td>${esc(SLA_PT[m]||m)}</td>${prs.map(x=>{const r=row.find(y=>y.priority===x); return `<td class="num">${r?dur(r.target):"—"}</td>`;}).join("")}<td class="note">${bh?"horário comercial":"horas corridas"}</td></tr>`;}).join("")}
+    </tbody></table></div></div>`; }).join("") + (pols.length>1?'<p class="note">Na Zendesk vale a primeira política (na ordem cadastrada) cujas condições o ticket atende. As metas efetivamente aplicadas entram no cálculo de cumprimento ao lado.</p>':"");
+}
+const SLA_PT={first_reply_time:"1ª resposta",next_reply_time:"Próximas respostas",periodic_update_time:"Atualização periódica",pausable_update_time:"Atualização pausável",requester_wait_time:"Espera do solicitante",agent_work_time:"Trabalho do agente",total_resolution_time:"Resolução total",group_ownership_time:"Posse do grupo"};
+function renderSquad(){
+  const el=$("#tab-squad");
+  if(!SQUADS.length){ el.innerHTML='<div class="empty">Nenhum squad cadastrado. Use "Configurar squads" no menu.</div>'; return; }
+  const per="hoje · tempo real";
+  if(S.squad==="__all"){
+    const rows=SQUADS.filter(q=>OV[q.name]).map(q=>({q, st:squadStats(OV[q.name])}));
+    el.innerHTML=`<div style="margin:-2px 0 12px;font-size:12.5px;color:var(--soft)">Período: ${per} · clique num squad para detalhar ${slaPicker()}</div>
+    <div class="sqgrid">${rows.map(({q,st})=>`<div class="sqcol"><div class="sqcard ${st.breached?"hot":""}" data-sq="${esc(q.name)}">
+      <div class="sqh"><h3>${esc(q.name)}</h3><span class="go">detalhar →</span></div>
+      <div class="sqg" title="${esc(q.group_names.join(" · "))}">${q.group_names.length} grupo${q.group_names.length>1?"s":""} · ${esc(q.group_names.join(" · "))}</div>
+      ${q.missing.length?`<p class="note" style="color:#9E0F4A">Grupo não encontrado: ${q.missing.map(esc).join(", ")}</p>`:""}
+      <div class="sqhero">
+        <div><small>Em aberto</small><b>${nf(st.open)}</b></div>
+        <div class="${st.breached?"bad":""}"><small>Fora do SLA agora</small><b>${nf(st.breached)}</b></div>
+      </div>
+      ${[["SLA 1ª resposta",st.first],["SLA geral",st.all]].map(([l,v])=>`<div class="sqmeter"><div class="mt"><small>${l}</small><b class="pc ${pcCls(v)}">${pcTxt(v)}</b></div><div class="tr"><div class="${pcCls(v)}" style="width:${v||0}%"></div></div></div>`).join("")}
+      <div class="sqfoot">
+        <div><small>Criados · resolvidos</small><b>${nf(st.created)} · ${nf(st.solved)}</b></div>
+        <div><small>Satisfação</small><b>${st.csat==null?"—":st.csat+"%"}</b><em>${nf(st.csatN)} resposta${st.csatN===1?"":"s"} · ${nf(st.csatGood)} boa${st.csatGood===1?"":"s"} · <span style="color:${st.csatBad?"#DD1769":"inherit"}">${nf(st.csatBad)} ruim${st.csatBad===1?"":"s"}</span></em></div>
+      </div></div>${(q.orgs||[]).map(org=>orgCard(OV[q.name],{org, squad:q.name}, "", true)).join("")}</div>`).join("")}</div>
+    <div class="box"><h2>Comparativo</h2><div class="scroll"><table style="font-size:13px"><thead><tr><th>Squad</th><th class="num">Em aberto</th><th class="num">Fora do SLA</th><th class="num">Vence ≤${S.soonHours}h</th><th class="num">Sem analista</th><th class="num">Criados · resolvidos</th><th class="num">1ª resp. (média)</th><th class="num">SLA 1ª resp.</th><th class="num">SLA geral</th><th class="num">Satisfação</th><th class="num">Respostas CSAT</th></tr></thead><tbody>
+    ${rows.map(({q,st})=>`<tr><td style="white-space:nowrap"><a href="#" data-sq="${esc(q.name)}">${esc(q.name)}</a></td><td class="num">${nf(st.open)}</td><td class="num">${st.breached?`<span class="badge b-alert">${st.breached}</span>`:0}</td><td class="num">${st.soon}</td><td class="num">${st.un}</td><td class="num" style="white-space:nowrap">${nf(st.created)} · ${nf(st.solved)}</td><td class="num">${dur(st.rpMed)}</td><td class="num pc ${pcCls(st.first)}">${pcTxt(st.first)}</td><td class="num pc ${pcCls(st.all)}">${pcTxt(st.all)}</td><td class="num">${st.csat==null?"—":st.csat+"%"}</td><td class="num" style="white-space:nowrap" title="${nf(st.csatGood)} boas · ${nf(st.csatBad)} ruins"><b>${nf(st.csatN)}</b>${st.csatBad?` <span class="badge b-alert">${st.csatBad} ruim${st.csatBad>1?"s":""}</span>`:""}</td></tr>`).join("")}
+    </tbody></table></div><p class="note">SLA = % das metas cadastradas na Zendesk que foram cumpridas no período (cumpridas ÷ cumpridas + estouradas). Verde: 90% ou mais; laranja: 75% a 89%; magenta: abaixo de 75%.</p></div>`;
+    el.querySelectorAll("[data-sq]").forEach(a=>a.onclick=e=>{ e.preventDefault(); pickSquad(a.dataset.sq); });
+    bindOrgCards(el); bindSlaPicker(el);
+    return;
+  }
+  const q = S.squad==="__custom" ? {name:"Grupos selecionados", group_ids:S.groups, group_names:S.groups.map(gName), missing:[]} : SQUADS.find(x=>x.name===S.squad);
+  const o = q && OV[q.name]; if(!o) return;
+  const st=squadStats(o), sl=o.sla||{}, T=o.open.tickets, R=o.period.solved, A=o.csat.ratings||[];
+  const agents=[...new Set([...T.map(t=>t.assignee||UN), ...R.map(t=>t.assignee||UN), ...Object.keys(sl.by_agent||{})])];
+  const arow=agents.map(a=>{ const ot=T.filter(t=>(t.assignee||UN)===a), rs=R.filter(t=>(t.assignee||UN)===a), sa=(sl.by_agent||{})[a]||{met:0,breached:0,first_met:0,first_breached:0}, cs=A.filter(r=>(r.assignee||UN)===a);
+    return {a, open:ot.length, br:ot.filter(t=>fora(t)).length, solved:rs.length, first:pcOf({met:sa.first_met,breached:sa.first_breached}), all:pcOf(sa), rp:mean(rs.map(t=>t.reply_min).filter(v=>v!=null)), csat:cs.length?pct(cs.filter(r=>r.score==="good").length,cs.length):null, csatN:cs.length, csatBad:cs.filter(r=>r.score!=="good").length}; })
+    .sort((x,y)=>(x.a===UN)-(y.a===UN)||y.open-x.open);
+  const bm=Object.entries(sl.by_metric||{}).sort((a,b)=>(b[1].met+b[1].breached)-(a[1].met+a[1].breached));
+  const grows=q.group_ids.map(g=>{ const sg=(sl.by_group||{})[String(g)]||{met:0,breached:0,first_met:0,first_breached:0}; return {g, open:T.filter(t=>t.group_id===g).length, br:T.filter(t=>t.group_id===g&&fora(t)).length, c:o.period.created.filter(t=>t.group_id===g).length, r:R.filter(t=>t.group_id===g).length, first:pcOf({met:sg.first_met,breached:sg.first_breached}), all:pcOf(sg)}; });
+  el.innerHTML=`
+    <div class="box" style="padding:14px 20px"><h2 style="margin:0 0 6px">Squad ${esc(q.name)} <small>período: ${per}</small></h2><div class="chips">${q.group_names.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>
+      ${q.missing.length?`<p class="note" style="color:#9E0F4A">Grupo não encontrado na Zendesk: ${q.missing.map(esc).join(", ")}. Ajuste em "Configurar squads".</p>`:""}${slaPicker()}</div>
+    <div class="kpis">
+      ${kpi("Em aberto agora", nf(st.open))}
+      ${kpi("Fora do SLA agora", nf(st.breached), st.breached?"alert":"mute", esc(slaRuleTxt()))}
+      ${kpi(`SLA vence em até ${S.soonHours}h`, nf(st.soon), "warn")}
+      ${kpi("Não atribuídos", nf(st.un), st.un?"warn":"mute")}
+      ${kpi("Criados · resolvidos", nf(st.created)+" · "+nf(st.solved), "", per)}
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>SLA de 1ª resposta cumprido</small><b class="${pcCls(st.first)}">${pcTxt(st.first)}</b><em>${sl.first?`${nf(sl.first.met)} no prazo · ${nf(sl.first.breached)} estouradas`:esc(sl.error||"")}</em></div>
+      <div class="kpi"><small>SLA geral cumprido</small><b class="${pcCls(st.all)}">${pcTxt(st.all)}</b><em>${sl.total?`${nf(sl.total.met)} no prazo · ${nf(sl.total.breached)} estouradas`:""}</em></div>
+      ${kpi("1ª resposta · média", dur(st.rpMed), "mute", "tickets resolvidos no período")}
+      ${kpi("Satisfação", st.csat==null?"—":st.csat+"%", "mute", "boas ÷ respostas")}
+      ${kpi("Respostas de CSAT", nf(st.csatN), st.csatBad?"alert":"mute", `${nf(st.csatGood)} boas · ${nf(st.csatBad)} ruins`)}
+    </div>
+    ${(q.orgs||[]).length?`<h3 class="sech">Clientes em destaque</h3><div class="sqgrid fill">${q.orgs.map(org=>orgCard(o,{org, squad:q.name})).join("")}</div>`:""}
+    <div>
+      <div class="box"><h2>Cumprimento por meta <small>${per}</small></h2>${bm.length?`<div class="bars">${bm.map(([k,v])=>{const p=pcOf(v); return `<div class="r"><span class="n">${esc(k)}</span><div class="t"><div class="${p<75?"alert":p<90?"warn":""}" style="width:${p||0}%"></div></div><span class="v pc ${pcCls(p)}">${pcTxt(p)}</span></div><div class="note" style="margin:-4px 0 6px">${nf(v.met)} no prazo · ${nf(v.breached)} estouradas</div>`;}).join("")}</div>`:'<div class="empty">Nenhuma meta concluída no período.</div>'}</div>
+    </div>
+    <div class="box"><h2>Por analista</h2><div class="scroll"><table><thead><tr><th>Analista</th><th class="num">Em aberto</th><th class="num">Fora do SLA agora</th><th class="num">Resolvidos</th><th class="num">SLA 1ª resposta</th><th class="num">SLA geral</th><th class="num">1ª resposta (média)</th><th class="num">Satisfação</th><th class="num">Respostas CSAT</th></tr></thead><tbody>
+      ${arow.map(r=>`<tr><td style="white-space:nowrap">${r.a===UN?`<i style="color:#9A8CA4">${UN}</i>`:esc(r.a)}</td><td class="num">${nf(r.open)}</td><td class="num">${r.br?`<span class="badge b-alert">${r.br}</span>`:0}</td><td class="num">${nf(r.solved)}</td><td class="num pc ${pcCls(r.first)}">${pcTxt(r.first)}</td><td class="num pc ${pcCls(r.all)}">${pcTxt(r.all)}</td><td class="num">${dur(r.rp)}</td><td class="num">${r.csat==null?"—":r.csat+"%"}</td><td class="num">${nf(r.csatN)}${r.csatBad?` <span class="badge b-alert">${r.csatBad} ruim${r.csatBad>1?"s":""}</span>`:""}</td></tr>`).join("")}
+    </tbody></table></div></div>
+    ${q.group_ids.length>1?`<div class="box"><h2>Por grupo</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th class="num">Em aberto</th><th class="num">Fora do SLA agora</th><th class="num">Criados</th><th class="num">Resolvidos</th><th class="num">SLA 1ª resposta</th><th class="num">SLA geral</th></tr></thead><tbody>
+      ${grows.map(r=>`<tr><td>${esc(gName(r.g))}</td><td class="num">${nf(r.open)}</td><td class="num">${r.br?`<span class="badge b-alert">${r.br}</span>`:0}</td><td class="num">${nf(r.c)}</td><td class="num">${nf(r.r)}</td><td class="num pc ${pcCls(r.first)}">${pcTxt(r.first)}</td><td class="num pc ${pcCls(r.all)}">${pcTxt(r.all)}</td></tr>`).join("")}
+    </tbody></table></div></div>`:""}
+    <p class="note">SLA cumprido = metas da Zendesk concluídas no período dentro do prazo ÷ (no prazo + estouradas), conforme as políticas de SLA cadastradas na Zendesk. "Fora do SLA agora" = tickets em aberto com meta estourada, considerando ${esc(slaRuleTxt())}.</p>`;
+  bindOrgCards(el); bindSlaPicker(el);
+}
+
+// ====================================================================== CLIENTES EM DESTAQUE
+let ORG=null;
+const orgKey = x => norm_(x).replace(/[^a-z0-9]/g,"");   // "VALE S.A." = "Vale SA"
+const sameOrg = (a,b) => !!a && !!b && orgKey(a)===orgKey(b);
+function orgsOf(sqName){ const list = sqName==="__all"||sqName==="__custom" ? SQUADS : SQUADS.filter(q=>q.name===sqName); return [...new Map(list.flatMap(q=>(q.orgs||[]).map(o=>[norm_(o),{org:o, squad:q.name}]))).values()]; }
+function orgStats(o, name){
+  const T=(o.open.tickets||[]).filter(t=>sameOrg(t.organization,name));
+  const C=(o.period.created||[]).filter(t=>sameOrg(t.organization,name)), Rs=(o.period.solved||[]).filter(t=>sameOrg(t.organization,name));
+  const A=((o.csat&&o.csat.ratings)||[]).filter(r=>sameOrg(r.organization,name));
+  const sl=Object.entries((o.sla&&o.sla.by_org)||{}).find(([k])=>sameOrg(k,name)); const so=sl?sl[1]:null;
+  const avg=(L,k)=>{ const v=L.map(x=>x[k]).filter(x=>x!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null; };
+  const good=A.filter(r=>r.score==="good").length, bad=A.filter(r=>r.score==="bad").length;
+  return { T, C, Rs, A, open:T.length, breached:T.filter(t=>fora(t)).length, soon:T.filter(t=>!t.sla_breached&&t.sla_next&&(new Date(t.sla_next)-Date.now())/36e5<=S.soonHours&&new Date(t.sla_next)>Date.now()).length,
+    created:C.length, solved:Rs.length, reopened:Rs.filter(t=>t.reopens>0).length,
+    first: so&&(so.first_met+so.first_breached)?Math.round(so.first_met/(so.first_met+so.first_breached)*100):null,
+    all: so&&(so.met+so.breached)?Math.round(so.met/(so.met+so.breached)*100):null, so,
+    reply:avg(Rs,"reply_min"), resol:avg(Rs,"resolution_min"), wait:avg(Rs,"wait_min"),
+    csat:(good+bad)?Math.round(good/(good+bad)*100):null, csatN:A.length, good, bad };
+}
+function orgCard(o, x, sub, mini){
+  const st=orgStats(o, x.org);
+  if(mini) return `<div class="orgmini orgcard ${st.breached?"hot":""}" data-org="${esc(x.org)}" title="Ver indicadores de ${esc(x.org)}">
+    <div class="sqh"><span class="tag">Cliente em destaque</span><span class="go">ver indicadores →</span></div>
+    <h3>${esc(x.org)}</h3>
+    <div class="om">
+      <div><small>Abertos</small><b>${nf(st.open)}</b></div>
+      <div><small>Fora SLA</small><b class="${st.breached?"bad":""}">${nf(st.breached)}</b></div>
+      <div><small>SLA 1ª</small><b class="pc ${pcCls(st.first)}">${pcTxt(st.first)}</b></div>
+      <div><small>SLA geral</small><b class="pc ${pcCls(st.all)}">${pcTxt(st.all)}</b></div>
+      <div><small>Resolvidos</small><b>${nf(st.solved)}</b></div>
+    </div></div>`;
+  return `<div class="sqcard orgcard ${st.breached?"hot":""}" data-org="${esc(x.org)}">
+    <div class="sqh"><h3>${esc(x.org)}</h3><span class="go">ver indicadores →</span></div>
+    <div class="sqg">Cliente em destaque · ${esc(sub||x.squad)}</div>
+    <div class="sqhero"><div><small>Em aberto</small><b>${nf(st.open)}</b></div><div class="${st.breached?"bad":""}"><small>Fora do SLA agora</small><b>${nf(st.breached)}</b></div></div>
+    ${[["SLA 1ª resposta",st.first],["SLA geral",st.all]].map(([l,v])=>`<div class="sqmeter"><div class="mt"><small>${l}</small><b class="pc ${pcCls(v)}">${pcTxt(v)}</b></div><div class="tr"><div class="${pcCls(v)}" style="width:${v||0}%"></div></div></div>`).join("")}
+    <div class="sqfoot"><div><small>Criados · resolvidos</small><b>${nf(st.created)} · ${nf(st.solved)}</b></div><div><small>Satisfação</small><b>${st.csat==null?"—":st.csat+"%"}</b><em>${nf(st.csatN)} resposta${st.csatN===1?"":"s"}</em></div></div>
+  </div>`;
+}
+function bindOrgCards(el){ el.querySelectorAll(".orgcard").forEach(c=>c.onclick=()=>{ S.org=c.dataset.org; S.tab="org"; save(); render(); load(); }); }
+function renderOrg(){
+  const el=$("#tab-org"), list=orgsOf(S.squad);
+  if(!list.length){ el.innerHTML=`<div class="box"><h2>Nenhum cliente em destaque</h2><p>Cadastre as organizações em <b>Configurar squads</b> (campo "Clientes em destaque"). Exemplo: Corporate Premium → VALE S.A.</p><button class="btn" id="orgCfg">Configurar squads</button></div>`; $("#orgCfg").onclick=openSquadEditor; return; }
+  if(!ORG) return;
+  const cur=list.find(x=>sameOrg(x.org,S.org))||list[0], name=cur.org, st=orgStats(ORG,name), per=perLabel("org");
+  const byStatus=countBy(st.T,t=>t.status), order=statusOrder(st.T);
+  const ags=[...new Set([...st.T.map(t=>t.assignee||UN), ...st.Rs.map(t=>t.assignee||UN)])];
+  const arow=ags.map(a=>({a, open:st.T.filter(t=>(t.assignee||UN)===a).length, br:st.T.filter(t=>(t.assignee||UN)===a&&fora(t)).length, solved:st.Rs.filter(t=>(t.assignee||UN)===a).length,
+    reply:(()=>{const v=st.Rs.filter(t=>(t.assignee||UN)===a&&t.reply_min!=null).map(t=>t.reply_min); return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;})()})).sort((x,y)=>y.open+y.solved-(x.open+x.solved));
+  const openList=[...st.T].sort((a,b)=>(fora(b)-fora(a)) || String(a.sla_next||"9").localeCompare(String(b.sla_next||"9")));
+  const PRN={urgent:"Urgente",high:"Alta",normal:"Normal",low:"Baixa"};
+  const showAll=S.orgMore, rowsOpen=showAll?openList:openList.slice(0,15);
+  const cm=st.A.filter(r=>r.comment).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  const noData=!st.open && !st.created && !st.solved && !st.csatN;
+  el.innerHTML=`
+    <div class="box" style="padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:14px">Organização</h2>
+      ${list.length>1?`<span class="seg">${list.map(x=>`<button data-org="${esc(x.org)}" class="${x.org===name?"on":""}">${esc(x.org)}</button>`).join("")}</span>`:`<b style="color:#442357;font-size:16px">${esc(name)}</b>`}
+      <span class="note" style="margin:0">squad ${esc(cur.squad)} · ${esc(per)}</span><span class="sp" style="flex:1"></span>
+      <button class="btn sec" id="orgCsv">Baixar CSV dos tickets</button>
+    </div>
+    ${noData?`<div class="err" style="background:#FEF3EC;color:#9A4A17">Nenhum ticket da organização "${esc(name)}" foi encontrado nos grupos selecionados. Confira se o nome está igual ao da Zendesk (Configurar squads → Clientes em destaque).</div>`:""}
+    <div class="kpis">
+      ${kpi("Em aberto agora", nf(st.open))}
+      ${kpi("Fora do SLA agora", nf(st.breached), st.breached?"alert":"mute", esc(slaRuleTxt()))}
+      ${kpi(`SLA vence em até ${S.soonHours}h`, nf(st.soon), "warn")}
+      ${kpi("Criados", nf(st.created), "", esc(per))}
+      ${kpi("Resolvidos", nf(st.solved), "", `${nf(st.reopened)} reaberto${st.reopened===1?"":"s"}`)}
+    </div>
+    <div class="kpis">
+      <div class="kpi"><small>SLA de 1ª resposta cumprido</small><b class="${pcCls(st.first)}">${pcTxt(st.first)}</b><em>${st.so?`${nf(st.so.first_met)} no prazo · ${nf(st.so.first_breached)} estouradas`:"sem metas concluídas no período"}</em></div>
+      <div class="kpi"><small>SLA geral cumprido</small><b class="${pcCls(st.all)}">${pcTxt(st.all)}</b><em>${st.so?`${nf(st.so.tickets_in||0)} tickets dentro · ${nf(st.so.tickets_out||0)} fora`:""}</em></div>
+      ${kpi("1ª resposta · média", dur(st.reply), "mute", "tickets resolvidos")}
+      ${kpi("Resolução · média", dur(st.resol), "mute", `espera média ${dur(st.wait)}`)}
+      ${kpi("Satisfação", st.csat==null?"—":st.csat+"%", st.bad?"alert":"mute", `${nf(st.csatN)} respostas · ${nf(st.good)} boas · ${nf(st.bad)} ruins`)}
+    </div>
+    <div class="cols">
+      <div class="box"><h2>Fila por status</h2>${st.open?barList(new Map(order.map(k=>[k,byStatus.get(k)||0]))):'<div class="empty">Nenhum ticket em aberto.</div>'}</div>
+      <div class="box"><h2>Por analista</h2>${arow.length?`<div class="scroll"><table><thead><tr><th>Analista</th><th class="num">Em aberto</th><th class="num">Fora do SLA</th><th class="num">Resolvidos</th><th class="num">1ª resp. (média)</th></tr></thead><tbody>
+        ${arow.map(r=>`<tr><td>${r.a===UN?`<i style="color:#9A8CA4">${UN}</i>`:esc(r.a)}</td><td class="num">${nf(r.open)}</td><td class="num">${r.br?`<span class="badge b-alert">${r.br}</span>`:0}</td><td class="num">${nf(r.solved)}</td><td class="num">${dur(r.reply)}</td></tr>`).join("")}
+        </tbody></table></div>`:'<div class="empty">Sem tickets no período.</div>'}</div>
+    </div>
+    <div class="box"><h2>Tickets em aberto <small>${nf(st.open)} · fora do SLA primeiro</small></h2>${st.open?`<div class="scroll"><table><thead><tr><th>Ticket</th><th>Assunto</th><th>Analista</th><th>Status</th><th>Prioridade</th><th>Prazo do SLA</th><th>Aberto há</th></tr></thead><tbody>
+      ${rowsOpen.map(t=>`<tr><td>${link(t.id,t.url)}</td><td class="subj">${esc(t.subject)}</td><td>${t.assignee?esc(t.assignee):`<i style="color:#9A8CA4">${UN}</i>`}</td><td>${esc(t.status)}</td><td>${esc(PRN[t.priority]||"—")}</td><td>${fora(t)?`<span class="badge b-alert">venceu ${rel(t.sla_next).replace("há ","há ")}</span>`:t.sla_next?`<span class="badge b-ok">${rel(t.sla_next)}</span>`:"—"}</td><td>${rel(t.created_at).replace("há ","")}</td></tr>`).join("")}
+      </tbody></table></div>${more(openList.length, rowsOpen.length, "orgMore")}`:'<div class="empty">Nenhum ticket em aberto.</div>'}</div>
+    <div class="box"><h2>Comentários de CSAT <small>${nf(cm.length)} com comentário</small></h2>${cm.length?cmtTable(cm, ORG.csat.scale):'<div class="empty">Nenhum comentário no período.</div>'}</div>
+    <p class="note">Considera os tickets da organização nos grupos selecionados (${esc(S.squad==="__all"?"todos os squads":S.squad==="__custom"?"grupos personalizados":"squad "+S.squad)}). SLA = metas da Zendesk concluídas no período dentro do prazo ÷ total concluído. Tempos = média dos tickets resolvidos no período.</p>`;
+  el.querySelectorAll(".seg [data-org]").forEach(b=>b.onclick=()=>{ S.org=b.dataset.org; save(); renderOrg(); });
+  el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{ S[b.dataset.more]=!S[b.dataset.more]; save(); renderOrg(); });
+  $("#orgCsv").onclick=()=>{ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+    const rows=[["Ticket","Assunto","Analista","Status","Prioridade","Fora do SLA","Prazo SLA","Criado em"], ...openList.map(t=>[t.id,t.subject,t.assignee||UN,t.status,PRN[t.priority]||"",fora(t)?"Sim":"Não",t.sla_next||"",t.created_at])];
+    dl(new Blob(["\ufeff"+rows.map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}), `tickets_${name.replace(/[^a-z0-9]+/gi,"_")}_${dayKey(new Date())}.csv`); };
+}
+
+// ====================================================================== VISÃO POR ANALISTA
+const PRIO=[["normal","Normal"],["high","Alta"],["urgent","Urgente"]];
+function agentInd(d, who){
+  const isA = t => who==null || (t.assignee||UN)===who;
+  const C=d.period.created.filter(isA), R=d.period.solved.filter(isA), O=d.open.tickets.filter(isA);
+  const A=(d.csat.ratings||[]).filter(isA), sc=d.csat.scale==="1-5";
+  const sl=d.sla||{}, bat=sl.by_agent_tickets||{};
+  const st = who==null ? Object.values(bat).reduce((acc,x)=>{ acc.in+=x.in; acc.out+=x.out; Object.entries(x.prio).forEach(([p,v])=>{ acc.prio[p]=acc.prio[p]||{in:0,out:0}; acc.prio[p].in+=v.in; acc.prio[p].out+=v.out; }); return acc; },{in:0,out:0,prio:{}}) : (bat[who]||{in:0,out:0,prio:{}});
+  const tsla=st.in+st.out, pr=p=>st.prio[p]||{in:0,out:0};
+  const nums=k=>R.map(t=>t[k]).filter(v=>v!=null);
+  const replied=R.filter(t=>(t.replies||0)>=1), fcr=replied.filter(t=>t.replies===1 && !t.reopens).length;
+  const good=A.filter(r=>r.score==="good").length;
+  // [rótulo, exibição, dica, valor bruto, tipo (n|pct|dur), melhor (up|down)]
+  const N=(l,v,b)=>[l, v==null?"—":nf(v), "", v, "n", b];
+  const P=(l,a,b,better,hint)=>[l, b?Math.round(a/b*100)+"%":"—", hint||"", b?a/b*100:null, "pct", better];
+  const T=(l,v)=>[l, v==null?"—":dur(v), "", v, "dur", "down"];
+  const rows=[
+    ["sec","Volume"],
+    N("Tickets criados",C.length), N("Tickets resolvidos",R.length,"up"), N("Tickets sem resolução",O.length), N("Tickets reabertos",R.filter(t=>t.reopens>0).length,"down"),
+    ["sec","Tempos (média)"],
+    T("Tempo 1ª resposta",mean(nums("reply_min"))), T("Tempo espera",mean(nums("wait_min"))), T("Tempo resolução",mean(nums("resolution_min"))),
+    ["sec","Satisfação"],
+    P("CSAT",good,A.length,"up"), N("Respostas",A.length,"up"),
+    N("Notas 5",sc?A.filter(r=>r.rating===5).length:null,"up"), N("Notas 1",sc?A.filter(r=>r.rating===1).length:null,"down"),
+    P("FCR",fcr,replied.length,"up",`${nf(fcr)} de ${nf(replied.length)}`),
+    ["sec","SLA (tickets)"],
+    P("SLA dentro %",st.in,tsla,"up"), N("SLA dentro qtd",st.in,"up"), P("SLA fora %",st.out,tsla,"down"), N("SLA fora qtd",st.out,"down"),
+    ["sec","SLA por prioridade"],
+    ...PRIO.flatMap(([k,l])=>[N(`Prioridade ${l} · dentro`,pr(k).in,"up"), P(`${l} % dentro`,pr(k).in,pr(k).in+pr(k).out,"up")]),
+    ...PRIO.flatMap(([k,l])=>[N(`Prioridade ${l} · fora`,pr(k).out,"down"), P(`${l} % fora`,pr(k).out,pr(k).in+pr(k).out,"down")]),
+  ];
+  return rows;
+}
+function partCell(r, sq){
+  const v=r[3], t=sq[3];
+  if(v==null||t==null) return '<span class="note">—</span>';
+  if(r[4]==="n"){ if(!t) return '<span class="note">—</span>'; const p=v/t*100;
+    return `<span style="display:inline-flex;align-items:center;gap:8px;justify-content:flex-end;width:100%"><span style="width:70px;height:8px;background:#EFE9F3;border-radius:4px;overflow:hidden;display:inline-block"><span style="display:block;height:100%;width:${Math.min(100,p)}%;background:#442357"></span></span><b>${p<1&&p>0?p.toFixed(1).replace(".",","):Math.round(p)}%</b></span>`; }
+  const d=v-t; if(Math.abs(d)<0.5 && r[4]==="pct") return '<span class="delta flat">= time</span>';
+  const good = r[5]==="up" ? d>0 : d<0, cls = Math.abs(d)<1e-9 ? "flat" : good ? "up" : "down";
+  const txt = r[4]==="pct" ? `${d>0?"+":"−"}${Math.abs(Math.round(d))} p.p.` : `${d>0?"+":"−"}${dur(Math.abs(d))}`;
+  return `<span class="delta ${cls}">${d>0?"▲":"▼"} ${txt} vs time</span>`;
+}
+const partTxt = (r, sq) => { const v=r[3], t=sq[3]; if(v==null||t==null) return ""; if(r[4]==="n") return t?Math.round(v/t*100)+"%":""; const d=v-t; return r[4]==="pct" ? `${d>=0?"+":"-"}${Math.abs(Math.round(d))} p.p.` : `${d>=0?"+":"-"}${dur(Math.abs(d))}`; };
+function agentList(d){
+  const s=new Set([...d.open.tickets, ...d.period.solved, ...d.period.created, ...(d.csat.ratings||[])].map(t=>t.assignee).filter(Boolean));
+  Object.keys((d.sla||{}).by_agent_tickets||{}).forEach(a=>a!==UN&&s.add(a));
+  return [...s].sort((a,b)=>a.localeCompare(b));
+}
+function cmtTable(list, scale){
+  if(!list.length) return '<div class="empty">Nenhuma avaliação neste período.</div>';
+  const st=n=>n==null?"":`<span class="stars" title="Nota ${n}">${"★".repeat(n)}${"☆".repeat(Math.max(0,5-n))}</span>`;
+  return `<div class="scroll"><table><thead><tr><th>Data</th><th>Nota</th><th>Organização</th><th>Ticket</th><th>Solicitante</th><th>Analista</th><th>Comentário</th></tr></thead><tbody>
+  ${list.map(r=>`<tr><td style="white-space:nowrap">${r.created_at?new Date(r.created_at).toLocaleDateString("pt-BR"):"—"}</td><td>${scale==="1-5"?st(r.rating):`<span class="badge ${r.score==="good"?"b-ok":"b-alert"}">${r.score==="good"?"Boa":"Ruim"}</span>`}</td><td>${esc(r.organization||"—")}</td><td>${link(r.ticket_id,r.url)}</td><td>${esc(r.requester||"—")}</td><td style="white-space:nowrap">${esc(r.assignee||UN)}</td><td class="subj">${r.comment?esc(r.comment):'<span class="note">(sem comentário)</span>'}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderAgent(){
+  if(!AG) return;
+  const el=$("#tab-agent"), names=agentList(AG), per=perLabel("agent");
+  if(S.agent!=="__all" && !names.includes(S.agent)) S.agent="__all";
+  const sqName=S.squad==="__all"?"todos os squads":S.squad==="__custom"?"grupos selecionados":S.squad;
+  const scale=AG.csat.scale, all=S.agent==="__all";
+  const squadRows=agentInd(AG,null);
+  let table;
+  if(all){
+    const cols=names.map(n=>({n, rows:agentInd(AG,n)}));
+    table=`<div class="scroll"><table class="ind matrix"><thead><tr><th>Indicador</th>${cols.map(c=>`<th class="num" style="white-space:nowrap">${esc(c.n)}</th>`).join("")}<th class="num">Squad</th></tr></thead><tbody>
+      ${squadRows.map((r,i)=>r[0]==="sec"?`<tr class="sec"><td colspan="${cols.length+2}">${esc(r[1])}</td></tr>`:`<tr><td class="lab">${esc(r[0])}</td>${cols.map(c=>`<td class="v" ${c.rows[i][2]?`title="${esc(c.rows[i][2])}"`:""}>${c.rows[i][1]}${c.rows[i][4]==="n"&&r[3]?`<div style="font-size:11px;font-weight:600;color:#8C7D97">${Math.round((c.rows[i][3]||0)/r[3]*100)}% do time</div>`:""}</td>`).join("")}<td class="v" style="color:#442357">${r[1]}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  } else {
+    const rows=agentInd(AG,S.agent);
+    table=`<div class="scroll"><table class="ind"><thead><tr><th>Indicador</th><th class="num">${esc(S.agent)}</th><th class="num">Squad (total)</th><th class="num" style="min-width:190px">Participação no time</th><th></th></tr></thead><tbody>
+      ${rows.map((r,i)=>r[0]==="sec"?`<tr class="sec"><td colspan="5">${esc(r[1])}</td></tr>`:`<tr><td class="lab">${esc(r[0])}</td><td class="v">${r[1]}</td><td class="sq">${squadRows[i][1]}</td><td class="v">${partCell(r,squadRows[i])}</td><td class="note">${esc(r[2]||"")}</td></tr>`).join("")}
+    </tbody></table></div>`;
+  }
+  const mine=(AG.csat.ratings||[]).filter(r=>all||(r.assignee||UN)===S.agent).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  const pos=mine.filter(r=>r.score==="good"), neg=mine.filter(r=>r.score!=="good");
+  el.innerHTML=`
+    <div class="box" style="padding:14px 20px"><h2 style="margin:0;font-size:14px">Analista <small>período: ${per}</small><span class="sp"></span>
+      <select id="agSel" style="height:36px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:700;color:#442357;padding:0 10px"><option value="__all">Todos os analistas (comparativo)</option>${names.map(n=>`<option ${n===S.agent?"selected":""}>${esc(n)}</option>`).join("")}</select>
+      <button class="btn sec" id="agCsv">Baixar CSV</button><button class="btn sec" id="agCopy">Copiar tabela</button></h2></div>
+    ${AG.sla.error?`<div class="err">SLA: ${esc(AG.sla.error)}</div>`:""}
+    <div class="box"><h2>Indicadores</h2>${table}
+      <p class="note">Criados, resolvidos e reabertos consideram o analista atribuído hoje ao ticket. Sem resolução = tickets dele ainda não resolvidos agora. Tempos = média dos tickets resolvidos no período. FCR = resolvidos com uma única resposta do analista e sem reabertura, sobre os resolvidos com resposta. SLA = tickets com meta de SLA concluída no período: "fora" se alguma meta do ticket estourou. Prioridade conforme o ticket. Participação no time = quanto o analista representa do total do squad nas quantidades; nos percentuais e tempos, a diferença em relação ao time (verde = melhor que o time).${scale==="1-5"?"":" Notas 5 e 1 aparecem só com a pesquisa de CSAT em escala de 1 a 5; esta conta usa bom/ruim."}</p></div>
+    <div class="box"><h2>Comentários de CSAT · positivos <small>${nf(pos.length)} avaliações</small></h2>${cmtTable(pos.slice(0,S.agShowAll?1000:30), scale)}${pos.length>30?more(pos.length,Math.min(pos.length,S.agShowAll?1000:30),"agShowAll"):""}</div>
+    <div class="box"><h2>Comentários de CSAT · negativos <small>${nf(neg.length)} avaliações</small></h2>${cmtTable(neg, scale)}</div>`;
+  $("#agSel").onchange=e=>{ S.agent=e.target.value; save(); renderAgent(); };
+  el.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{S[b.dataset.more]=!S[b.dataset.more]; save(); renderAgent();});
+  const matrix=()=>{ const cols=all?names:[S.agent]; const data=cols.map(n=>agentInd(AG,n));
+    if(!all) return [["Indicador",S.agent,"Squad","Participação no time / vs time"], ...squadRows.filter(r=>r[0]!=="sec").map(r=>{ const i=squadRows.indexOf(r); return [r[0], data[0][i][1], r[1], partTxt(data[0][i], r)]; })];
+    return [["Indicador",...cols.flatMap(c=>[c, c+" (% do time)"]),"Squad"], ...squadRows.filter(r=>r[0]!=="sec").map(r=>{ const i=squadRows.indexOf(r); return [r[0], ...data.flatMap(x=>[x[i][1], x[i][4]==="n"&&r[3]?Math.round((x[i][3]||0)/r[3]*100)+"%":""]), r[1]]; })]; };
+  $("#agCsv").onclick=()=>{ const q=v=>`"${String(v).replace(/"/g,'""')}"`; const m=matrix();
+    const cm=[[], ["Comentários CSAT"], ["Tipo","Data","Nota","Organização","Ticket","Solicitante","Analista","Comentário"], ...mine.map(r=>[r.score==="good"?"Positivo":"Negativo", r.created_at?new Date(r.created_at).toLocaleDateString("pt-BR"):"", r.rating??(r.score==="good"?"Boa":"Ruim"), r.organization||"", r.ticket_id, r.requester||"", r.assignee||UN, r.comment||""])];
+    dl(new Blob(["\ufeff"+[...m,...cm].map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}), `indicadores_analistas_${(S.squad||"").replace(/[^a-z0-9]+/gi,"_")}_${dayKey(new Date())}.csv`); };
+  $("#agCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText(matrix().map(l=>l.join("\t")).join("\n")); toast("Tabela copiada. Cole no Excel ou no Teams."); }catch(e){ toast("Não foi possível copiar."); } };
+}
+
+// ====================================================================== EVOLUÇÃO MENSAL
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const monKey = iso => { const d=new Date(iso); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
+const monLab = k => MES[+k.slice(5,7)-1]+"/"+k.slice(2,4);
+const MIND=[
+  {sec:"Volume"},
+  {k:"created",l:"Tickets criados",f:"n"},{k:"solved",l:"Tickets resolvidos",f:"n",b:"up"},{k:"reopened",l:"Tickets reabertos",f:"n",b:"down"},
+  {sec:"Tempos (média)"},
+  {k:"reply",l:"Tempo 1ª resposta",f:"dur",b:"down"},{k:"wait",l:"Tempo espera",f:"dur",b:"down"},{k:"res",l:"Tempo resolução",f:"dur",b:"down"},
+  {sec:"Satisfação"},
+  {k:"csat",l:"CSAT",f:"pct",b:"up"},{k:"csatN",l:"Respostas",f:"n",b:"up"},{k:"n5",l:"Notas 5",f:"n",b:"up"},{k:"n1",l:"Notas 1",f:"n",b:"down"},{k:"fcr",l:"FCR",f:"pct",b:"up"},
+  {sec:"SLA"},
+  {k:"sla_in_pct",l:"SLA dentro %",f:"pct",b:"up"},{k:"sla_in",l:"SLA dentro qtd",f:"n"},{k:"sla_out_pct",l:"SLA fora %",f:"pct",b:"down"},{k:"sla_out",l:"SLA fora qtd",f:"n",b:"down"},
+  {k:"normal_in",l:"Normal % dentro",f:"pct",b:"up"},{k:"high_in",l:"Alta % dentro",f:"pct",b:"up"},{k:"urgent_in",l:"Urgente % dentro",f:"pct",b:"up"},
+];
+const MIK = Object.fromEntries(MIND.filter(x=>x.k).map(x=>[x.k,x]));
+function mFmt(f,v){ if(v==null||isNaN(v)) return "—"; return f==="pct"?Math.round(v)+"%":f==="dur"?dur(v):nf(Math.round(v)); }
+function monthKeys(){ const out=[], d=new Date(MN.first); const now=new Date(); while(d<=now){ out.push(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); d.setMonth(d.getMonth()+1); } return out; }
+function monthVals(who, mk){
+  const isA=t=>who==null||(t.assignee||UN)===who;
+  const C=MN.period.created.filter(t=>isA(t)&&monKey(t.created_at)===mk), Rr=MN.period.solved.filter(t=>isA(t)&&t.solved_at&&monKey(t.solved_at)===mk);
+  const A=(MN.csat.ratings||[]).filter(r=>isA(r)&&r.created_at&&monKey(r.created_at)===mk), sc=MN.csat.scale==="1-5";
+  const bm=(MN.sla.by_month||{})[mk]||{};
+  const st = who==null ? Object.values(bm).reduce((acc,x)=>{acc.in+=x.in; acc.out+=x.out; Object.entries(x.prio).forEach(([p,v])=>{acc.prio[p]=acc.prio[p]||{in:0,out:0}; acc.prio[p].in+=v.in; acc.prio[p].out+=v.out;}); return acc;},{in:0,out:0,prio:{}}) : (bm[who]||{in:0,out:0,prio:{}});
+  const tot=st.in+st.out, pp=p=>{const x=st.prio[p]; return x&&(x.in+x.out)?x.in/(x.in+x.out)*100:null;};
+  const nums=k=>Rr.map(t=>t[k]).filter(v=>v!=null), rep=Rr.filter(t=>(t.replies||0)>=1), good=A.filter(r=>r.score==="good").length;
+  return { created:C.length, solved:Rr.length, reopened:Rr.filter(t=>t.reopens>0).length,
+    reply:mean(nums("reply_min")), wait:mean(nums("wait_min")), res:mean(nums("resolution_min")),
+    csat:A.length?good/A.length*100:null, csatN:A.length, n5:sc?A.filter(r=>r.rating===5).length:null, n1:sc?A.filter(r=>r.rating===1).length:null,
+    fcr:rep.length?rep.filter(t=>t.replies===1&&!t.reopens).length/rep.length*100:null,
+    sla_in_pct:tot?st.in/tot*100:null, sla_in:st.in, sla_out_pct:tot?st.out/tot*100:null, sla_out:st.out,
+    normal_in:pp("normal"), high_in:pp("high"), urgent_in:pp("urgent") };
+}
+function deltaTxt(ind, a, b){
+  if(a==null||b==null||isNaN(a)||isNaN(b)) return '<span class="delta flat">—</span>';
+  const d=a-b; if(Math.abs(d)<1e-9) return '<span class="delta flat">= igual</span>';
+  const good = ind.b==="up" ? d>0 : ind.b==="down" ? d<0 : null;
+  const cls = good==null?"flat":good?"up":"down";
+  const txt = ind.f==="pct" ? `${d>0?"+":"−"}${Math.abs(Math.round(d))} p.p.` : ind.f==="dur" ? `${d>0?"+":"−"}${dur(Math.abs(d))}` : (b?`${d>0?"+":"−"}${Math.abs(Math.round(d/b*100))}%`:(d>0?"+":"−")+nf(Math.abs(d)));
+  return `<span class="delta ${cls}">${d>0?"▲":"▼"} ${txt}</span>`;
+}
+const PAL=["#442357","#F5854D","#DD1769","#2E9E5B","#3B7BBF","#9B7BB5","#C8A200","#6A5A76","#E86A9A","#1FA3A3"];
+function lineChart(el, labels, series, f){
+  const draw=()=>{
+    const W=el.clientWidth, H=el.clientHeight; if(!W) return;
+    const pad={l:62,r:120,t:14,b:30}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    const vals=series.flatMap(s=>s.values).filter(v=>v!=null&&!isNaN(v));
+    let top = f==="pct" ? 100 : Math.max(1,...vals)*1.12; let bot = 0;
+    if(f==="pct" && vals.length){ const mn=Math.min(...vals); bot=Math.max(0,Math.floor((mn-5)/20)*20); }
+    else { const raw=top/4, mag=Math.pow(10,Math.floor(Math.log10(raw||1))); const step=[1,2,2.5,5,10].map(v=>v*mag).find(v=>v>=raw)||raw; top=step*4; }
+    const x=i=>pad.l+(labels.length<2?iw/2:iw*i/(labels.length-1)), y=v=>pad.t+ih-(v-bot)/(top-bot||1)*ih;
+    let g=""; for(let i=0;i<=4;i++){ const v=bot+(top-bot)*i/4, yy=y(v); g+=`<line x1="${pad.l}" x2="${pad.l+iw}" y1="${yy}" y2="${yy}" stroke="#EDE6F2"/><text x="${pad.l-8}" y="${yy+4}" font-size="11" text-anchor="end" fill="#8C7D97">${esc(mFmt(f,v))}</text>`; }
+    labels.forEach((l,i)=>{ g+=`<text x="${x(i)}" y="${H-8}" font-size="11.5" text-anchor="middle" fill="#6A5A76">${esc(l)}</text>`; });
+    let lines=""; const ends=[];
+    series.forEach((s,si)=>{ const pts=s.values.map((v,i)=>v==null||isNaN(v)?null:[x(i),y(v),v]);
+      let d="", pen=false; pts.forEach(p=>{ if(!p){pen=false;return;} d+=(pen?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)+" "; pen=true; });
+      lines+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?2:3}" ${s.dash?'stroke-dasharray="6 5"':""} stroke-linejoin="round" stroke-linecap="round"/>`;
+      pts.forEach((p,i)=>{ if(p) lines+=`<circle cx="${p[0]}" cy="${p[1]}" r="${s.dash?3:4.5}" fill="#fff" stroke="${s.color}" stroke-width="2.5"><title>${esc(s.name)} · ${esc(labels[i])}: ${esc(mFmt(f,p[2]))}</title></circle>`; });
+      const last=[...pts].reverse().find(Boolean); if(last) ends.push({y:last[1], s, v:last[2], x:last[0]}); });
+    ends.sort((a,b)=>a.y-b.y); for(let i=1;i<ends.length;i++) if(ends[i].y-ends[i-1].y<15) ends[i].y=ends[i-1].y+15;
+    const lab=ends.map(e=>`<text x="${pad.l+iw+10}" y="${e.y+4}" font-size="11.5" font-weight="700" fill="${e.s.color}">${esc(mFmt(f,e.v))} ${esc(e.s.name.split(" ")[0])}</text>`).join("");
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}${lines}${lab}</svg>`;
+  };
+  draw(); if(el._ro) el._ro.disconnect(); el._ro=new ResizeObserver(draw); el._ro.observe(el);
+}
+function renderMonthly(){
+  if(!MN) return;
+  const el=$("#tab-monthly"), mks=monthKeys(), labs=mks.map((k,i)=>monLab(k)+(i===mks.length-1?"*":""));
+  const names=[...new Set([...MN.period.solved,...MN.period.created,...(MN.csat.ratings||[])].map(t=>t.assignee).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  if(!["__squad","__cmp"].includes(S.mWho) && !names.includes(S.mWho)) S.mWho="__squad";
+  const ind=MIK[S.mInd]||MIK.sla_in_pct, cmp=S.mWho==="__cmp", who=S.mWho==="__squad"||cmp?null:S.mWho;
+  const sqName=S.squad==="__all"?"Todos os squads":S.squad==="__custom"?"Grupos selecionados":S.squad;
+  const vals=mks.map(k=>monthVals(who,k));
+  // comparação: último mês completo × anterior
+  const iL=mks.length-2, iP=mks.length-3;
+  const cmpLab = iP>=0 ? `${monLab(mks[iL])} × ${monLab(mks[iP])}` : "";
+  const tiles=["csat","sla_in_pct","fcr","reply","solved"].map(k=>{ const d=MIK[k], a=iL>=0?vals[iL][k]:null, b=iP>=0?vals[iP][k]:null;
+    return `<div class="kpi"><small>${esc(d.l)} · ${iL>=0?monLab(mks[iL]):""}</small><b>${mFmt(d.f,a)}</b><em>${iP>=0?deltaTxt(d,a,b)+" vs "+monLab(mks[iP]):""}</em></div>`; }).join("");
+  // tabela
+  let table;
+  if(cmp){
+    const rows=names.map(n=>({n, v:mks.map(k=>monthVals(n,k)[ind.k])}));
+    rows.push({n:"Squad", v:vals.map(x=>x[ind.k]), sq:true});
+    table=`<div class="scroll"><table class="ind"><thead><tr><th>${esc(ind.l)} por analista</th><th class="num">Variação ${esc(cmpLab)}</th>${labs.map(l=>`<th class="num">${esc(l)}</th>`).join("")}</tr></thead><tbody>
+      ${rows.map(r=>`<tr ${r.sq?'style="font-weight:800"':""}><td class="lab">${esc(r.n)}</td><td class="v">${iP>=0?deltaTxt(ind,r.v[iL],r.v[iP]):""}</td>${r.v.map(v=>`<td class="v">${mFmt(ind.f,v)}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+  } else {
+    table=`<div class="scroll"><table class="ind" ${mks.length>7?'style="font-size:12.5px"':""}><thead><tr><th>Indicador</th><th class="num">Variação ${esc(cmpLab)}</th>${labs.map(l=>`<th class="num">${esc(l)}</th>`).join("")}</tr></thead><tbody>
+      ${MIND.map(d=>d.sec?`<tr class="sec"><td colspan="${mks.length+2}">${esc(d.sec)}</td></tr>`:`<tr class="pick ${d.k===ind.k?"on":""}" data-k="${d.k}"><td class="lab">${esc(d.l)}</td><td class="v" style="border-right:2px solid #EDE6F2">${iP>=0?deltaTxt(d,vals[iL][d.k],vals[iP][d.k]):""}</td>${vals.map(v=>`<td class="v">${mFmt(d.f,v[d.k])}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+  }
+  // séries do gráfico
+  let series;
+  if(cmp) series=[...names.map((n,i)=>({name:n,color:PAL[i%PAL.length],values:mks.map(k=>monthVals(n,k)[ind.k])})), {name:"Squad",color:"#2B1A36",dash:true,values:vals.map(v=>v[ind.k])}];
+  else if(who) series=[{name:who,color:"#442357",values:vals.map(v=>v[ind.k])},{name:"Squad",color:"#F5854D",dash:true,values:mks.map(k=>monthVals(null,k)[ind.k])}];
+  else series=[{name:sqName,color:"#442357",values:vals.map(v=>v[ind.k])}];
+  el.innerHTML=`
+    <div class="box" style="padding:14px 20px"><h2 style="margin:0;font-size:14px">Mostrar<span class="sp"></span>
+      <select id="mWho" style="height:36px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:700;color:#442357;padding:0 10px"><option value="__squad">Squad (total)</option><option value="__cmp" ${cmp?"selected":""}>Comparar analistas</option>${names.map(n=>`<option ${n===S.mWho?"selected":""}>${esc(n)}</option>`).join("")}</select>
+      <span class="seg" id="mMon">${[3,6,12].map(m=>`<button data-m="${m}" class="${S.mMonths===m?"on":""}">${m} meses</button>`).join("")}</span>
+      <button class="btn sec" id="mCsv" style="height:34px">Baixar CSV</button></h2></div>
+    ${iL>=0?`<div class="kpis">${tiles}</div>`:""}
+    <div class="box"><h2>${esc(ind.l)} por mês <small>${cmp?"cada analista e o squad (tracejado)":who?"analista e squad (tracejado)":""}</small></h2>
+      <div class="indpick" id="mPick" style="margin-bottom:10px">${MIND.filter(d=>d.k).map(d=>`<button data-k="${d.k}" class="${d.k===ind.k?"on":""}">${esc(d.l)}</button>`).join("")}</div>
+      <div class="fig" id="mFig" style="height:320px"></div>
+      ${cmp?`<div class="legend" style="margin-top:6px;flex-wrap:wrap">${series.map(s=>`<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join("")}</div>`:""}</div>
+    <div class="box"><h2>Comparativo por mês ${cmp?"":"<small>clique num indicador para vê-lo no gráfico</small>"}</h2>${table}
+      <p class="note">* mês atual, ainda em andamento. A variação compara os dois últimos meses completos (${esc(cmpLab)}); verde = melhorou, magenta = piorou. Mesmas definições da Visão por analista; o mês de cada ticket é o da criação (criados), da resolução (resolvidos, tempos, FCR, reabertos), da avaliação (CSAT) ou da conclusão da meta (SLA).</p></div>`;
+  lineChart($("#mFig"), labs, series, ind.f);
+  const sc=el.querySelectorAll(".scroll"); const tb=sc[sc.length-1]; if(tb) tb.scrollLeft=tb.scrollWidth;  // mostra os meses mais recentes
+  $("#mWho").onchange=e=>{ S.mWho=e.target.value; save(); renderMonthly(); };
+  el.querySelectorAll("#mMon button").forEach(b=>b.onclick=()=>{ S.mMonths=+b.dataset.m; save(); MN=null; load(); });
+  el.querySelectorAll("#mPick button, tr.pick").forEach(b=>b.onclick=()=>{ S.mInd=b.dataset.k; save(); renderMonthly(); });
+  $("#mCsv").onclick=()=>{ const q=v=>`"${String(v).replace(/"/g,'""')}"`;
+    const lines = cmp ? [[ind.l,...labs], ...names.map(n=>[n,...mks.map(k=>mFmt(ind.f,monthVals(n,k)[ind.k]))]), ["Squad",...vals.map(v=>mFmt(ind.f,v[ind.k]))]]
+      : [["Indicador",...labs], ...MIND.filter(d=>d.k).map(d=>[d.l,...vals.map(v=>mFmt(d.f,v[d.k]))])];
+    dl(new Blob(["\ufeff"+lines.map(l=>l.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"}), `evolucao_mensal_${(who||sqName).normalize("NFD").replace(/[^a-z0-9]+/gi,"_")}.csv`); };
+}
+
+// ====================================================================== squads: seleção e cadastro
+function squadOptions(){
+  const sel=$("#squadSel");
+  sel.innerHTML=`<option value="__all">Todos os squads</option>${SQUADS.map(q=>`<option value="${esc(q.name)}">${esc(q.name)}</option>`).join("")}<option value="__custom">Grupos personalizados…</option>`;
+  if(S.squad!=="__all" && S.squad!=="__custom" && !SQUADS.some(q=>q.name===S.squad)) S.squad="__all";
+  sel.value=S.squad;
+}
+function squadGroups(name){ if(name==="__all") return [...new Set(SQUADS.flatMap(q=>q.group_ids))]; const q=SQUADS.find(x=>x.name===name); return q?q.group_ids:S.groups; }
+function pickSquad(name){
+  S.squad=name; if(name!=="__custom") S.groups=squadGroups(name); save(); squadOptions(); syncGroupsBtn();
+  OPEN=PERIOD=CSAT=ACT=AV=AG=MN=ORG=null; render(); load();
+}
+async function loadSquads(){ const r=await api("/api/squads"); SQUADS=r.squads; squadOptions(); if(S.squad!=="__custom") S.groups=squadGroups(S.squad); }
+let SQDRAFT=[];
+function openSquadEditor(){
+  SQDRAFT=SQUADS.map(q=>({name:q.name, group_ids:[...q.group_ids], orgs:[...(q.orgs||[])]})); drawSquadEditor(); $("#sqModal").classList.add("on");
+}
+function drawSquadEditor(){
+  const gs=[...META.groups].sort((a,b)=>a.name.localeCompare(b.name));
+  $("#sqList").innerHTML=SQDRAFT.map((q,i)=>`<div class="sqed"><div style="display:flex;gap:8px"><input type="text" data-n="${i}" value="${esc(q.name)}" placeholder="Nome do squad"><button class="btn sec" data-del="${i}">Excluir</button></div>
+    <label style="display:block;font-size:12.5px;color:#76668A;margin:8px 0 3px">Clientes em destaque (organizações, separadas por ponto e vírgula)</label><input type="text" data-o="${i}" value="${esc((q.orgs||[]).join("; "))}" placeholder="Ex.: VALE S.A." style="font-weight:500">
+    <div class="list">${gs.map(g=>`<label class="ck"><input type="checkbox" data-i="${i}" value="${g.id}" ${q.group_ids.includes(g.id)?"checked":""}> ${esc(g.name)}</label>`).join("")}</div></div>`).join("");
+  $("#sqList").querySelectorAll("input[data-n]").forEach(x=>x.oninput=()=>{SQDRAFT[+x.dataset.n].name=x.value;});
+  $("#sqList").querySelectorAll("input[data-o]").forEach(x=>x.oninput=()=>{SQDRAFT[+x.dataset.o].orgs=x.value.split(";").map(v=>v.trim()).filter(Boolean);});
+  $("#sqList").querySelectorAll("input[data-i]").forEach(x=>x.onchange=()=>{const q=SQDRAFT[+x.dataset.i], id=+x.value; q.group_ids=x.checked?[...new Set([...q.group_ids,id])]:q.group_ids.filter(v=>v!==id);});
+  $("#sqList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{SQDRAFT.splice(+b.dataset.del,1); drawSquadEditor();});
+}
+$("#sqEdit").onclick=openSquadEditor;
+$("#sqAdd").onclick=()=>{SQDRAFT.push({name:"",group_ids:[]}); drawSquadEditor();};
+$("#sqCancel").onclick=()=>$("#sqModal").classList.remove("on");
+$("#sqSave").onclick=async()=>{ try{ const r=await apiPost("/api/squads",{squads:SQDRAFT}); SQUADS=r.squads; OV={}; $("#sqModal").classList.remove("on"); squadOptions(); pickSquad(S.squad); toast("Squads salvos."); }catch(e){ toast("Não foi possível salvar: "+e.message); } };
+$("#squadSel").onchange=e=>{ const v=e.target.value; if(v==="__custom"){ openPop(); $("#gcustom").open=true; return; } pickSquad(v); };
+
+// ====================================================================== OPERAÇÃO
+function renderOps(){
+  if(!OPEN) return;
+  const T = OPEN.tickets, now = Date.now(), hasSla = T.some(t=>t.sla_breached!=null);
+  const breached = T.filter(t=>fora(t));
+  const soon = T.filter(t=>!t.sla_breached && t.sla_next && (new Date(t.sla_next)-now) <= S.soonHours*3600e3);
+  const stale = T.filter(t=>t.updated_at && (now-new Date(t.updated_at)) >= S.staleDays*864e5).sort((a,b)=>new Date(a.updated_at)-new Date(b.updated_at));
+  const un = T.filter(t=>!t.assignee);
+  const statuses = statusOrder(T);
+  // matriz analista × status
+  const people = [...countBy(T,t=>t.assignee||UN).entries()].sort((a,b)=>(a[0]===UN)-(b[0]===UN)||b[1]-a[1]).map(x=>x[0]);
+  const cell = (p,s) => T.filter(t=>(t.assignee||UN)===p && t.status===s).length;
+  const matrix = `<div class="scroll"><table><thead><tr><th>Analista</th>${statuses.map(s=>`<th class="num">${esc(s)}</th>`).join("")}${hasSla?'<th class="num">Fora do SLA</th>':""}<th class="num">Total</th></tr></thead><tbody>
+    ${people.map(p=>{const row=T.filter(t=>(t.assignee||UN)===p); return `<tr><td>${p===UN?`<i style="color:#9A8CA4">${UN}</i>`:esc(p)}</td>${statuses.map(s=>{const n=cell(p,s);return `<td class="num ${n?"":"heat0"}">${n}</td>`}).join("")}${hasSla?`<td class="num">${(()=>{const n=row.filter(t=>fora(t)).length;return n?`<span class="badge b-alert">${n}</span>`:'<span class="heat0">0</span>'})()}</td>`:""}<td class="num"><b>${row.length}</b></td></tr>`}).join("")}
+    </tbody><tfoot><tr><td>Total</td>${statuses.map(s=>`<td class="num">${T.filter(t=>t.status===s).length}</td>`).join("")}${hasSla?`<td class="num">${breached.length}</td>`:""}<td class="num">${T.length}</td></tr></tfoot></table></div>`;
+  const slaAll = [...breached, ...soon].sort((a,b)=>new Date(a.sla_next||0)-new Date(b.sla_next||0)); const slaRows = slaAll.slice(0, S.showAllSla?500:15);
+  const slaTable = slaRows.length ? `<div class="scroll"><table><thead><tr><th>Ticket</th><th>Assunto</th><th>Analista</th><th>Status</th><th>Grupo</th><th>Prazo do SLA</th></tr></thead><tbody>
+    ${slaRows.map(t=>`<tr><td>${link(t.id,t.url)}</td><td class="subj">${esc(t.subject)}</td><td>${esc(t.assignee||UN)}</td><td>${esc(t.status)}</td><td>${esc(gName(t.group_id))}</td><td><span class="badge ${t.sla_breached?"b-alert":"b-warn"}">${t.sla_breached?"venceu ":"vence "}${rel(t.sla_next)}</span></td></tr>`).join("")}</tbody></table></div>${more(slaAll.length, slaRows.length, "showAllSla")}` : '<div class="empty">Nenhum ticket vencido ou a vencer nesse intervalo.</div>';
+  const staleTable = stale.length ? `<div class="scroll"><table><thead><tr><th>Ticket</th><th>Assunto</th><th>Analista</th><th>Status</th><th>Última atualização</th></tr></thead><tbody>
+    ${stale.slice(0, S.showAllStale?500:15).map(t=>`<tr><td>${link(t.id,t.url)}</td><td class="subj">${esc(t.subject)}</td><td>${esc(t.assignee||UN)}</td><td>${esc(t.status)}</td><td>${rel(t.updated_at)}</td></tr>`).join("")}</tbody></table></div>${more(stale.length, Math.min(stale.length, S.showAllStale?500:15), "showAllStale")}` : '<div class="empty">Nenhum ticket parado nesse intervalo.</div>';
+  $("#tab-ops").innerHTML = `
+    <div class="kpis">
+      ${kpi("Tickets em aberto", nf(T.length))}
+      ${hasSla?kpi("Fora do SLA", nf(breached.length), "alert", esc(slaRuleTxt())+" · "+pct(breached.length,T.length)+"% da fila"):""}
+      ${hasSla?kpi(`SLA vence em até ${S.soonHours}h`, nf(soon.length), "warn"):""}
+      ${kpi(`Parados há ${S.staleDays}+ dias`, nf(stale.length), "mute", "sem nenhuma atualização")}
+      ${kpi("Não atribuídos", nf(un.length), un.length?"warn":"mute")}
+    </div>
+    <div class="cols">
+      <div class="box"><h2>Fila por status</h2>${barList(countBy(T,t=>t.status),{cls:k=>isWarn(k)?"warn":""})}</div>
+      <div class="box"><h2>Fila por grupo</h2>${barList(countBy(T,t=>gName(t.group_id)))}</div>
+    </div>
+    <div class="box"><h2>Analista × status</h2>${matrix}</div>
+    ${hasSla?`<div class="box"><h2>SLA vencido e a vencer <span class="sp"></span><span class="inl">vence em até <input type="number" min="1" max="72" id="soonH" value="${S.soonHours}"> h</span></h2>${slaPicker()}${slaTable}</div>`:""}
+    <div class="box"><h2>Tickets parados <span class="sp"></span><span class="inl">sem atualização há <input type="number" min="1" max="90" id="staleD" value="${S.staleDays}"> dias ou mais</span></h2>${staleTable}</div>`;
+  document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>{S[b.dataset.more]=!S[b.dataset.more]; save(); renderOps();});
+  bindSlaPicker($("#tab-ops"));
+  const sh=$("#soonH"); if(sh) sh.onchange=e=>{S.soonHours=Math.max(1,+e.target.value||2); save(); renderOps();};
+  $("#staleD").onchange=e=>{S.staleDays=Math.max(1,+e.target.value||3); save(); renderOps();};
+}
+function more(total, shown, key){ if(total<=15) return ""; return `<p class="note">Mostrando ${shown} de ${total} · <button class="mini" data-more="${key}">${S[key]?"mostrar menos":"mostrar todos"}</button></p>`; }
+function statusOrder(T){
+  const order=(META.statuses||[]).map(s=>s.label), present=[...new Set(T.map(t=>t.status))];
+  return present.sort((a,b)=>{const ia=order.indexOf(a),ib=order.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib)||a.localeCompare(b);});
+}
+
+// ====================================================================== gráfico de barras agrupadas (SVG)
+function groupedBars(el, labels, series){
+  const draw=()=>{
+    const W=el.clientWidth, H=el.clientHeight; if(!W) return;
+    const pad={l:36,r:8,t:10,b:28}, iw=W-pad.l-pad.r, ih=H-pad.t-pad.b;
+    const mx=Math.max(1,...series.flatMap(s=>s.values)); const raw=mx/4, mag=Math.pow(10,Math.floor(Math.log10(raw))); const nice=[1,2,2.5,5,10].map(x=>x*mag).find(x=>x>=raw)||raw; const top=Math.max(4,Math.ceil(nice)*4);
+    const n=labels.length, gw=iw/n, bw=Math.max(1,Math.min(16,(gw-2)/series.length));
+    let g=""; for(let i=0;i<=4;i++){const y=pad.t+ih-ih*i/4; g+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y}" y2="${y}" stroke="#EDE6F2"/><text x="${pad.l-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#8C7D97">${nf(top*i/4)}</text>`;}
+    let b=""; labels.forEach((lab,i)=>{ const x0=pad.l+i*gw+(gw-bw*series.length)/2;
+      series.forEach((s,j)=>{const v=s.values[i], h=ih*v/top; b+=`<rect x="${x0+j*bw}" y="${pad.t+ih-h}" width="${Math.max(bw-1,1)}" height="${h}" rx="2" fill="${s.color}"><title>${esc(lab)} · ${esc(s.name)}: ${v}</title></rect>`;});
+      const every=Math.ceil(n/(W<600?6:14)); if(i%every===0) b+=`<text x="${pad.l+i*gw+gw/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="#8C7D97">${esc(lab)}</text>`; });
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${g}${b}</svg>`;
+  };
+  draw(); if(el._ro) el._ro.disconnect(); el._ro=new ResizeObserver(draw); el._ro.observe(el);
+}
+function dayRange(){ const out=[], start=new Date(PERIOD.start+"T00:00:00"); for(let i=0;i<PERIOD.days;i++){const d=new Date(start); d.setDate(start.getDate()+i); out.push(dayKey(d));} return out; }
+const shortDay = k => k.slice(8,10)+"/"+k.slice(5,7);
+
+// ====================================================================== PRODUTIVIDADE
+function renderProd(){
+  if(!PERIOD) return;
+  const C=PERIOD.created, R=PERIOD.solved, days=dayRange();
+  const cBy=countBy(C,t=>dayKey(t.created_at)), rBy=countBy(R,t=>dayKey(t.solved_at));
+  const bal=R.length-C.length, reopened=R.filter(t=>t.reopens>0).length;
+  const groups=[...new Set([...C,...R].map(t=>t.group_id))];
+  const gRows=groups.map(g=>({g, c:C.filter(t=>t.group_id===g).length, r:R.filter(t=>t.group_id===g).length})).sort((a,b)=>b.r-a.r);
+  $("#tab-prod").innerHTML = `
+    <div class="kpis">
+      ${kpi("Criados", nf(C.length), "", `${(C.length/PERIOD.days).toFixed(1).replace(".",",")} por dia`)}
+      ${kpi("Resolvidos", nf(R.length), "", `${(R.length/PERIOD.days).toFixed(1).replace(".",",")} por dia`)}
+      ${kpi("Saldo (resolvidos − criados)", (bal>0?"+":"")+nf(bal), bal<0?"alert":"", bal<0?"a fila cresceu no período":"a fila diminuiu no período")}
+      ${kpi("Reabertos", nf(reopened), reopened?"warn":"mute", pct(reopened,R.length)+"% dos resolvidos")}
+    </div>
+    <div class="box"><h2>Criados × resolvidos por dia <span class="sp"></span><span class="legend"><span><i style="background:#442357"></i>Criados</span><span><i style="background:#F5854D"></i>Resolvidos</span></span></h2><div class="fig" id="prodFig"></div></div>
+    <div class="cols">
+      <div class="box"><h2>Resolvidos por analista</h2>${barList(countBy(R,t=>t.assignee||UN),{last:UN})}</div>
+      <div class="box"><h2>Por grupo</h2><div class="scroll"><table><thead><tr><th>Grupo</th><th class="num">Criados</th><th class="num">Resolvidos</th><th class="num">Saldo</th></tr></thead><tbody>
+        ${gRows.map(x=>`<tr><td>${esc(gName(x.g))}</td><td class="num">${nf(x.c)}</td><td class="num">${nf(x.r)}</td><td class="num"><span class="badge ${x.r-x.c<0?"b-alert":"b-ok"}">${x.r-x.c>0?"+":""}${nf(x.r-x.c)}</span></td></tr>`).join("")}
+      </tbody><tfoot><tr><td>Total</td><td class="num">${nf(C.length)}</td><td class="num">${nf(R.length)}</td><td class="num">${bal>0?"+":""}${nf(bal)}</td></tr></tfoot></table></div></div>
+    </div>`;
+  groupedBars($("#prodFig"), days.map(shortDay), [{name:"Criados",color:"#442357",values:days.map(d=>cBy.get(d)||0)},{name:"Resolvidos",color:"#F5854D",values:days.map(d=>rBy.get(d)||0)}]);
+}
+
+// ====================================================================== ATIVIDADE NOS TICKETS
+const hhmm = sec => { const d=new Date(sec*1000); return hm(d); };
+const tod = sec => { const d=new Date(sec*1000); return d.getHours()*60+d.getMinutes(); };
+const fmtTod = m => m==null?"—":String(Math.floor(m/60)).padStart(2,"0")+":"+String(Math.round(m%60)).padStart(2,"0");
+function renderActivity(){
+  if(!ACT) return;
+  const rows=ACT.rows, one=ACT.days===1;
+  const by=new Map(); rows.forEach(r=>{ if(!by.has(r.agent)) by.set(r.agent,[]); by.get(r.agent).push(r); });
+  const agents=[...by.entries()].map(([a,l])=>{ const sum=k=>l.reduce((x,r)=>x+r[k],0);
+    return {a, upd:sum("upd"), pub:sum("pub"), priv:sum("priv"), st:sum("st"), tk:ACT.tickets_total[a]||0, days:l.length,
+      first:mean(l.map(r=>tod(r.first))), last:mean(l.map(r=>tod(r.last))), win:mean(l.map(r=>(r.last-r.first)/60)), f1:Math.min(...l.map(r=>r.first)), l1:Math.max(...l.map(r=>r.last))};
+  }).sort((x,y)=>y.upd-x.upd);
+  const tot=k=>agents.reduce((x,a)=>x+a[k],0);
+  const days=dayRangeFrom(ACT.start, ACT.days);
+  const dayAgg=new Map(days.map(d=>[d,{pub:0,priv:0,oth:0}])); rows.forEach(r=>{const d=dayAgg.get(r.day); if(d){ d.pub+=r.pub; d.priv+=r.priv; d.oth+=Math.max(0,r.upd-r.pub-r.priv);} });
+  const hourTot=Array(24).fill(0); Object.values(ACT.hours).forEach(h=>h.forEach((v,i)=>hourTot[i]+=v));
+  const hrs=[...Array(24).keys()].filter(h=>hourTot[h]>0 || (h>=7&&h<=20)); const hmMax=Math.max(1,...Object.values(ACT.hours).flat());
+  const heat=agents.length?`<div class="scroll"><table class="hm"><thead><tr><th></th>${hrs.map(h=>`<th>${h}h</th>`).join("")}</tr></thead><tbody>${agents.map(a=>`<tr><td class="name">${esc(a.a)}</td>${hrs.map(h=>{const v=(ACT.hours[a.a]||[])[h]||0; const al=v?0.12+0.88*v/hmMax:0; return `<td style="background:rgba(68,35,87,${al.toFixed(2)});color:${al>0.55?"#fff":"#2B1A36"}">${v||""}</td>`;}).join("")}</tr>`).join("")}</tbody></table></div>`:'<div class="empty">Sem atualizações no período.</div>';
+  $("#tab-activity").innerHTML=`
+    <div class="kpis">
+      ${kpi("Atualizações nos tickets", nf(tot("upd")), "", one?perLabel("activity"):`${(tot("upd")/ACT.days).toFixed(0)} por dia`)}
+      ${kpi("Respostas públicas", nf(tot("pub")))}
+      ${kpi("Notas internas", nf(tot("priv")), "mute")}
+      ${kpi("Mudanças de status", nf(tot("st")), "mute")}
+      ${kpi("Analistas com atividade", nf(agents.length), "warn")}
+    </div>
+    <div class="box"><h2>${one?`Atualizações por hora (${esc(perLabel("activity"))})`:"Atualizações por dia"} <span class="sp"></span>${one?"":'<span class="legend"><span><i style="background:#442357"></i>Respostas públicas</span><span><i style="background:#F5854D"></i>Notas internas</span><span><i style="background:#B9A6C6"></i>Outras atualizações</span></span>'}</h2><div class="fig" id="actFig"></div></div>
+    <div class="box"><h2>Por analista <small>${one?"primeira e última atualização do dia":"médias por dia com atividade"}</small></h2><div class="scroll"><table><thead><tr><th>Analista</th><th class="num">Atualizações</th><th class="num">Respostas públicas</th><th class="num">Notas internas</th><th class="num">Mudanças de status</th><th class="num">Tickets trabalhados</th>${one?"":'<th class="num">Dias com atividade</th><th class="num">Atualizações/dia</th>'}<th class="num">${one?"Primeira":"Início médio"}</th><th class="num">${one?"Última":"Fim médio"}</th><th class="num">Janela de atividade</th></tr></thead><tbody>
+      ${agents.map(a=>`<tr><td style="white-space:nowrap">${esc(a.a)}</td><td class="num"><b>${nf(a.upd)}</b></td><td class="num">${nf(a.pub)}</td><td class="num">${nf(a.priv)}</td><td class="num">${nf(a.st)}</td><td class="num">${nf(a.tk)}</td>${one?"":`<td class="num">${a.days}</td><td class="num">${(a.upd/a.days).toFixed(0)}</td>`}<td class="num">${one?hhmm(a.f1):fmtTod(a.first)}</td><td class="num">${one?hhmm(a.l1):fmtTod(a.last)}</td><td class="num">${dur(a.win)}</td></tr>`).join("")||'<tr><td colspan="11" class="empty">Sem atualizações no período.</td></tr>'}
+    </tbody></table></div>
+    <p class="note">Atualização = cada vez que o analista salva um ticket (resposta, nota, mudança de campo ou status). Janela de atividade = tempo entre a primeira e a última atualização do dia; não desconta pausas.</p></div>
+    <div class="box"><h2>Mapa de horários <small>atualizações por analista em cada hora do dia</small></h2>${heat}</div>`;
+  if(one) groupedBars($("#actFig"), hrs.map(h=>h+"h"), [{name:"Atualizações",color:"#442357",values:hrs.map(h=>hourTot[h])}]);
+  else groupedBars($("#actFig"), days.map(shortDay), [{name:"Respostas públicas",color:"#442357",values:days.map(d=>dayAgg.get(d).pub)},{name:"Notas internas",color:"#F5854D",values:days.map(d=>dayAgg.get(d).priv)},{name:"Outras atualizações",color:"#B9A6C6",values:days.map(d=>dayAgg.get(d).oth)}]);
+}
+function dayRangeFrom(start, n){ const out=[], s0=new Date(start+"T00:00:00"); for(let i=0;i<n;i++){const d=new Date(s0); d.setDate(s0.getDate()+i); out.push(dayKey(d));} return out; }
+
+// ====================================================================== DISPONIBILIDADE
+const stCls = s => /^online|disponível/i.test(s) ? "st-on" : /offline|desconect/i.test(s) ? "st-off" : "st-away";
+const STC = s => /^online|disponível/i.test(s) ? "#2E9E5B" : /offline/i.test(s) ? "#D9D1DF" : /almo|pausa|intervalo/i.test(s) ? "#F5854D" : /ausente|away/i.test(s) ? "#E86A9A" : "#9B7BB5";
+const hrs2 = sec => { const m=Math.round(sec/60); if(m<60) return m+" min"; const h=Math.floor(m/60), r=m%60; return h+"h"+(r?" "+String(r).padStart(2,"0")+"min":""); };
+function statusSort(a,b){ const w=s=>/^online/i.test(s)?0:/offline/i.test(s)?9:1; return w(a)-w(b)||a.localeCompare(b); }
+function histTable(hist, nDays){
+  const names=Object.keys(hist); if(!names.length) return '<div class="empty">Nenhum histórico no período.</div>';
+  const sts=[...new Set(names.flatMap(n=>Object.values(hist[n]).flatMap(d=>Object.keys(d))))].sort(statusSort);
+  const rows=names.map(n=>{ const t={}; let dayOn=0; Object.values(hist[n]).forEach(d=>{ Object.entries(d).forEach(([k,v])=>t[k]=(t[k]||0)+v); if(Object.keys(d).some(k=>/^online/i.test(k))) dayOn++; }); return {n,t,dayOn,on:Object.entries(t).filter(([k])=>/^online/i.test(k)).reduce((x,[,v])=>x+v,0)}; }).sort((a,b)=>b.on-a.on);
+  return `<div class="scroll"><table><thead><tr><th>Analista</th>${sts.map(s=>`<th class="num">${esc(s)}</th>`).join("")}${nDays>1?'<th class="num">Online por dia (média)</th>':""}<th style="width:26%">Distribuição</th></tr></thead><tbody>
+    ${rows.map(r=>{ const all=sts.filter(s=>!/offline/i.test(s)).reduce((x,s)=>x+(r.t[s]||0),0)||1; return `<tr><td style="white-space:nowrap">${esc(r.n)}</td>${sts.map(s=>`<td class="num" style="white-space:nowrap">${r.t[s]?hrs2(r.t[s]):'<span class="heat0">—</span>'}</td>`).join("")}${nDays>1?`<td class="num" style="white-space:nowrap"><b>${r.dayOn?hrs2(r.on/r.dayOn):"—"}</b></td>`:""}<td><div class="stack">${sts.filter(s=>!/offline/i.test(s)).map(s=>`<div title="${esc(s)}: ${hrs2(r.t[s]||0)}" style="width:${(r.t[s]||0)/all*100}%;background:${STC(s)}"></div>`).join("")}</div></td></tr>`; }).join("")}
+  </tbody></table></div><div class="legend" style="margin-top:8px">${sts.filter(s=>!/offline/i.test(s)).map(s=>`<span><i style="background:${STC(s)}"></i>${esc(s)}</span>`).join("")}</div>`;
+}
+function renderAvail(){
+  if(!AV) return;
+  const now=AV.now.slice().sort((a,b)=>statusSort(a.status||"",b.status||"")||a.agent.localeCompare(b.agent));
+  const cnt=f=>now.filter(r=>f(r.status||"")).length;
+  const chTxt=r=>(r.channels||[]).map(c=>`${esc({support:"E-mail/tickets",messaging:"Mensagens",talk:"Voz",voice:"Voz"}[c.name]||c.name)}: ${esc(CH[c.status]||c.status||"—")}${c.max!=null?` · ${c.items??0}/${c.max}`:""}`).join("<br>");
+  const covTxt=AV.recorder?`O painel registra o status dos analistas a cada minuto enquanto está aberto. Histórico disponível desde <b>${new Date(AV.coverage_start*1000).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b>; períodos com o painel fechado não entram. Para o histórico completo, importe o CSV da Explore abaixo.`:"Modo demonstração: histórico fictício.";
+  const useCsv=S.avSrc==="csv" && AVCSV;
+  const canSet=!!(STOPTS && STOPTS.enabled && STOPTS.statuses && STOPTS.statuses.length);
+  $("#tab-avail").innerHTML=`
+    ${AV.error?`<div class="err">${esc(AV.error)}<br><small>A consulta de disponibilidade exige usuário administrador. O status unificado aparece quando o roteamento omnicanal está ativo na conta.</small></div>`:""}
+    <div class="kpis">
+      ${kpi("Online agora", nf(cnt(s=>/^online/i.test(s))))}
+      ${kpi("Em pausa / ausentes", nf(cnt(s=>!/^online|offline/i.test(s))), "warn")}
+      ${kpi("Offline", nf(cnt(s=>/offline/i.test(s))), "mute")}
+    </div>
+    <div>
+      <div class="box"><h2>Status agora <small>atualiza a cada minuto</small>${canSet?`<span class="sp"></span><span class="inl" id="bulkBar">Selecionados: <b id="selN">${avSel.size}</b> · colocar em <select id="bulkSt" style="height:32px;border:1px solid var(--line);border-radius:6px;font:inherit">${stOpts("")}</select> <button class="btn" id="bulkGo" style="height:32px">Aplicar</button></span>`:""}</h2>
+        ${STOPTS && !STOPTS.enabled ? `<p class="note" style="margin:0 0 10px">${stDisabledMsg()}</p>`:""}
+        <div class="scroll"><table><thead><tr>${canSet?'<th style="width:28px"><input type="checkbox" id="selAll"></th>':""}<th>Analista</th><th>Status</th><th>Desde</th><th>Canais · carga</th>${canSet?"<th>Alterar status</th>":""}</tr></thead><tbody>
+        ${now.map(r=>`<tr>${canSet?`<td><input type="checkbox" class="selA" value="${esc(r.agent_id)}" ${avSel.has(String(r.agent_id))?"checked":""}></td>`:""}<td style="white-space:nowrap">${esc(r.agent)}</td><td><span class="st ${stCls(r.status||"")}">${esc(r.status||"—")}</span></td><td style="white-space:nowrap">${r.since?hm(new Date(r.since))+" <span class='note'>("+rel(r.since)+")</span>":"—"}</td><td style="font-size:12.5px">${chTxt(r)||"—"}</td>${canSet?`<td><select class="rowSt" data-id="${esc(r.agent_id)}" data-name="${esc(r.agent)}" style="height:32px;border:1px solid var(--line);border-radius:6px;font:inherit;max-width:200px">${stOpts("Alterar…", r.status)}</select></td>`:""}</tr>`).join("")||'<tr><td colspan="6" class="empty">Nenhum analista encontrado.</td></tr>'}
+      </tbody></table></div></div>
+      <div class="box"><h2>Tempo em cada status <span class="sp"></span><span class="seg" id="avSeg"><button data-v="panel">Registrado pelo painel</button><button data-v="csv">Importado da Explore</button></span></h2>
+        ${useCsv?histTable(AVCSV.hist, AVCSV.days):(S.avSrc==="csv"?'<div class="empty">Nenhum CSV importado ainda. Use a seção abaixo.</div>':histTable(AV.history, AV.days))}
+        <p class="note">${useCsv?`Arquivo: ${esc(AVCSV.name)} · ${AVCSV.rows} linhas.`:covTxt}</p></div>
+    </div>
+    <details class="box" ${S.avSrc==="csv"&&!AVCSV?"open":""}><summary>Importar histórico da Zendesk Explore (CSV)</summary>
+      <p class="note">Na Explore, crie um relatório com o conjunto de dados <b>Omnichannel – Agent state daily</b> (ou <b>Agent state</b>): linhas = <i>Agent name</i>, <i>Agent status</i> e, se quiser, a data; métrica = <i>Agent daily time in state</i> (ou <i>Agent time in state</i>) em segundos. Filtre o período desejado e exporte em CSV.</p>
+      <input type="file" id="avFile" accept=".csv,text/csv" style="margin-top:8px">
+      <div id="avMap"></div>
+    </details>`;
+  document.querySelectorAll("#avSeg button").forEach(b=>{ b.classList.toggle("on",b.dataset.v===S.avSrc); b.onclick=()=>{S.avSrc=b.dataset.v; save(); renderAvail();}; });
+  $("#avFile").onchange=e=>importAvCsv(e.target.files[0]);
+  if(canSet){
+    const sync=()=>{ $("#selN").textContent=avSel.size; };
+    document.querySelectorAll(".selA").forEach(c=>c.onchange=()=>{ c.checked?avSel.add(c.value):avSel.delete(c.value); sync(); });
+    $("#selAll").onchange=e=>{ document.querySelectorAll(".selA").forEach(c=>{ c.checked=e.target.checked; c.checked?avSel.add(c.value):avSel.delete(c.value); }); sync(); };
+    document.querySelectorAll(".rowSt").forEach(sel=>sel.onchange=()=>{ const v=sel.value; if(!v) return; setStatus([sel.dataset.id], v, sel.dataset.name); sel.value=""; });
+    $("#bulkGo").onclick=()=>{ const v=$("#bulkSt").value; if(!avSel.size){ toast("Selecione ao menos um analista."); return; } if(!v){ toast("Escolha o status."); return; } setStatus([...avSel], v, avSel.size+" analista(s)"); };
+  }
+}
+function stOpts(placeholder, current){
+  return (placeholder?`<option value="">${esc(placeholder)}</option>`:`<option value="">Escolha…</option>`) + (STOPTS.statuses||[]).filter(s=>s.name!==current).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+}
+function stDisabledMsg(){
+  if(STOPTS.reason==="config") return 'Para alterar o status dos analistas pelo painel, inclua <code>"permitir_alterar_status": true</code> no <code>config.json</code>, feche e abra o painel, clique em <b>desconectar</b> e conecte de novo autorizando leitura e escrita.';
+  if(STOPTS.reason==="scope") return 'A alteração de status está habilitada no <code>config.json</code>, mas o acesso atual é só de leitura. Clique em <b>desconectar</b> (no topo) e em <b>Conectar à Zendesk</b> de novo para autorizar.';
+  return "Alteração de status indisponível: "+esc(STOPTS.message||"")+" (exige usuário administrador e roteamento omnicanal ativo).";
+}
+async function setStatus(ids, statusId, who){
+  const st=(STOPTS.statuses||[]).find(s=>String(s.id)===String(statusId));
+  if(!confirm(`Alterar o status de ${who} para "${st?st.name:statusId}" na Zendesk?`)) return;
+  try{
+    const r=await apiPost("/api/agent_status",{agent_ids:ids.map(Number), status_id:statusId});
+    const bad=r.results.filter(x=>!x.ok);
+    toast(bad.length?`${r.results.length-bad.length} alterado(s); ${bad.length} com erro: ${bad[0].error}`:`Status alterado para "${r.status}".`);
+    avSel.clear(); AV=null; await load(true);
+  }catch(e){ toast("Não foi possível alterar: "+e.message); }
+}
+const CH={online:"online",away:"ausente",offline:"offline",transfer_only:"só transferência",invisible:"invisível"};
+function parseCSV(text){
+  text=text.replace(/^\ufeff/,""); const first=text.split(/\r?\n/)[0]||"";
+  const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":(first.includes("\t")&&!first.includes(",")?"\t":",");
+  const rows=[]; let row=[],f="",q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===d){row.push(f);f="";}
+    else if(c==="\n"||c==="\r"){ if(c==="\r"&&text[i+1]==="\n") i++; row.push(f); rows.push(row); row=[]; f=""; } else f+=c; }
+  if(f!==""||row.length){row.push(f);rows.push(row);}
+  const clean=rows.filter(r=>r.some(x=>x.trim()!=="")); if(clean.length<2) throw new Error("O arquivo não tem linhas de dados.");
+  return {headers:clean[0].map(h=>h.trim()), rows:clean.slice(1)};
+}
+function toSeconds(v, unit){
+  v=String(v||"").trim(); if(!v) return 0;
+  if(/^\d+:\d{1,2}(:\d{1,2})?$/.test(v)){ const p=v.split(":").map(Number); return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]; }
+  const n=parseFloat(v.replace(/\./g,"").replace(",",".")); if(isNaN(n)) return 0;
+  return unit==="min"?n*60:unit==="h"?n*3600:n;
+}
+function importAvCsv(file){
+  if(!file) return; const rd=new FileReader();
+  rd.onload=()=>{ try{
+    const C=parseCSV(rd.result), h=C.headers, g=re=>h.find(x=>re.test(x))||"";
+    const m={agent:g(/agent name|agente|analista|nome/i), status:g(/status|state|estado/i), time:g(/time in state|tempo|seconds|segundos|duration|dura/i), date:g(/date|data|dia/i)};
+    const opt=v=>`<option value="">—</option>`+h.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("");
+    $("#avMap").innerHTML=`<div class="map"><label>Analista</label><select id="mA">${opt(m.agent)}</select><label>Status</label><select id="mS">${opt(m.status)}</select><label>Tempo</label><select id="mT">${opt(m.time)}</select><label>Unidade do tempo</label><select id="mU"><option value="s">segundos</option><option value="min">minutos</option><option value="h">horas</option></select><label>Data (opcional)</label><select id="mD">${opt(m.date)}</select></div><p><button class="btn" id="avApply">Usar este arquivo</button></p>`;
+    $("#avApply").onclick=()=>{
+      const ix=id=>h.indexOf($(id).value); const iA=ix("#mA"), iS=ix("#mS"), iT=ix("#mT"), iD=ix("#mD"), unit=$("#mU").value;
+      if(iA<0||iS<0||iT<0){ toast("Escolha as colunas de analista, status e tempo."); return; }
+      const hist={}; let n=0, dset=new Set();
+      C.rows.forEach(r=>{ const a=(r[iA]||"").trim(), st=(r[iS]||"").trim(); if(!a||!st) return; const day=iD>-1?(r[iD]||"").trim()||"total":"total"; dset.add(day);
+        const sec=toSeconds(r[iT],unit); hist[a]=hist[a]||{}; hist[a][day]=hist[a][day]||{}; const lab=CH[st.toLowerCase()]?CH[st.toLowerCase()][0].toUpperCase()+CH[st.toLowerCase()].slice(1):st; hist[a][day][lab]=(hist[a][day][lab]||0)+sec; n++; });
+      AVCSV={hist, rows:n, name:file.name, days:Math.max(1,dset.size)}; S.avSrc="csv"; save(); renderAvail(); toast("Histórico importado.");
+    };
+  }catch(e){ toast(e.message); } };
+  rd.readAsText(file,"utf-8");
+}
+
+// ====================================================================== TEMPOS
+function timeRows(R, key){
+  const m=new Map(); R.forEach(t=>{const k=key(t); if(!m.has(k)) m.set(k,[]); m.get(k).push(t);});
+  return [...m.entries()].map(([k,l])=>{const rp=l.map(t=>t.reply_min).filter(v=>v!=null), rs=l.map(t=>t.resolution_min).filter(v=>v!=null);
+    return {k, n:l.length, rpAvg:mean(rp), rsAvg:mean(rs), in24:pct(rs.filter(v=>v<=1440).length, rs.length)};}).sort((a,b)=>b.n-a.n);
+}
+function timeTable(rows, label){
+  const mx=Math.max(1,...rows.map(r=>r.rsAvg||0));
+  return `<div class="scroll"><table><thead><tr><th>${label}</th><th class="num">Resolvidos</th><th class="num">1ª resposta (média)</th><th class="num">Resolução (média)</th><th style="width:26%"></th><th class="num">Em até 24h</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td style="white-space:nowrap">${esc(r.k)}</td><td class="num">${nf(r.n)}</td><td class="num">${dur(r.rpAvg)}</td><td class="num"><b>${dur(r.rsAvg)}</b></td><td><div class="bars"><div class="t" style="height:10px"><div style="width:${(r.rsAvg||0)/mx*100}%"></div></div></div></td><td class="num">${r.in24}%</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function renderTimes(){
+  if(!PERIOD) return;
+  const R=PERIOD.solved, rp=R.map(t=>t.reply_min).filter(v=>v!=null), rs=R.map(t=>t.resolution_min).filter(v=>v!=null);
+  const buckets=[["Até 1h",60],["1h a 4h",240],["4h a 8h",480],["8h a 24h",1440],["1 a 3 dias",4320],["3 a 7 dias",10080],["Mais de 7 dias",Infinity]];
+  const hist=new Map(buckets.map(b=>[b[0],0])); rs.forEach(v=>{const b=buckets.find(x=>v<=x[1]); hist.set(b[0],hist.get(b[0])+1);});
+  const histHtml=(()=>{const mx=Math.max(1,...hist.values()); return `<div class="bars">${[...hist.entries()].map(([k,v])=>`<div class="r"><span class="n">${k}</span><div class="t"><div style="width:${v/mx*100}%"></div></div><span class="v">${nf(v)}</span></div>`).join("")}</div>`;})();
+  $("#tab-times").innerHTML = `
+    <div class="box" style="padding:12px 18px"><span class="inl">Contar tempo em <span class="seg" id="bizSeg"><button data-b="0" class="${S.business?"":"on"}">horas corridas</button><button data-b="1" class="${S.business?"on":""}">horário comercial</button></span></span>
+      <span class="note" style="margin-left:12px">Base: ${nf(R.length)} tickets resolvidos no período. Horário comercial segue a programação configurada na Zendesk.</span></div>
+    <div class="kpis">
+      ${kpi("1ª resposta · média", dur(mean(rp)))}
+      ${kpi("Resolução · média", dur(mean(rs)), "warn")}
+      ${kpi("Resolvidos em até 24h", pct(rs.filter(v=>v<=1440).length, rs.length)+"%", "mute")}
+    </div>
+    <div class="cols c3">
+      <div class="box"><h2>Por analista</h2>${timeTable(timeRows(R,t=>t.assignee||UN),"Analista")}</div>
+      <div class="box"><h2>Distribuição do tempo de resolução</h2>${histHtml}</div>
+    </div>
+    <div class="box"><h2>Por grupo</h2>${timeTable(timeRows(R,t=>gName(t.group_id)),"Grupo")}</div>`;
+  document.querySelectorAll("#bizSeg button").forEach(b=>b.onclick=()=>{ S.business=b.dataset.b==="1"; save(); load(); });
+}
+
+// ====================================================================== SATISFAÇÃO
+function renderCsat(){
+  if(!CSAT) return;
+  const A=CSAT.ratings, good=A.filter(r=>r.score==="good").length, bad=A.length-good;
+  const weeks=new Map(); A.forEach(r=>{const d=new Date(r.created_at); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); const k=dayKey(d); if(!weeks.has(k)) weeks.set(k,{g:0,b:0}); weeks.get(k)[r.score==="good"?"g":"b"]++;});
+  const wk=[...weeks.keys()].sort();
+  const people=[...countBy(A,r=>r.assignee||UN).keys()].map(p=>{const l=A.filter(r=>(r.assignee||UN)===p), g=l.filter(r=>r.score==="good").length; return {p,n:l.length,g,b:l.length-g,s:pct(g,l.length)};}).sort((a,b)=>b.n-a.n);
+  const list=A.filter(r=>r.comment && (S.csatFilter==="all"||r.score===S.csatFilter)).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,80);
+  $("#tab-csat").innerHTML = `
+    <div class="kpis">
+      ${kpi("Satisfação", A.length?pct(good,A.length)+"%":"—", "", "boas ÷ total de avaliações")}
+      ${kpi("Avaliações recebidas", nf(A.length), "mute")}
+      ${kpi("Boas", nf(good))}
+      ${kpi("Ruins", nf(bad), bad?"alert":"mute")}
+    </div>
+    <div class="cols">
+      <div class="box"><h2>Avaliações por semana <span class="sp"></span><span class="legend"><span><i style="background:#442357"></i>Boas</span><span><i style="background:#DD1769"></i>Ruins</span></span></h2><div class="fig" id="csatFig"></div></div>
+      <div class="box"><h2>Por analista</h2><div class="scroll"><table><thead><tr><th>Analista</th><th class="num">Avaliações</th><th class="num">Boas</th><th class="num">Ruins</th><th class="num">Satisfação</th></tr></thead><tbody>
+        ${people.map(x=>`<tr><td>${esc(x.p)}</td><td class="num">${x.n}</td><td class="num">${x.g}</td><td class="num">${x.b?`<span class="badge b-alert">${x.b}</span>`:0}</td><td class="num"><b>${x.s}%</b></td></tr>`).join("") || '<tr><td colspan="5" class="empty">Sem avaliações no período.</td></tr>'}
+      </tbody></table></div></div>
+    </div>
+    <div class="box"><h2>Comentários dos clientes <span class="sp"></span><span class="seg" id="cSeg"><button data-f="bad">Ruins</button><button data-f="good">Boas</button><button data-f="all">Todas</button></span></h2>
+      ${list.map(r=>`<div class="cmt"><span class="badge ${r.score==="good"?"b-ok":"b-alert"}">${r.score==="good"?"Boa":"Ruim"}</span> <span class="meta">${link(r.ticket_id,r.url)} · ${esc(r.assignee||UN)} · ${new Date(r.created_at).toLocaleDateString("pt-BR")}${r.reason?" · "+esc(r.reason):""}</span><p>${esc(r.comment)}</p></div>`).join("") || '<div class="empty">Nenhum comentário nesse filtro.</div>'}
+    </div>`;
+  document.querySelectorAll("#cSeg button").forEach(b=>{ b.classList.toggle("on",b.dataset.f===S.csatFilter); b.onclick=()=>{S.csatFilter=b.dataset.f; save(); renderCsat();}; });
+  groupedBars($("#csatFig"), wk.map(shortDay), [{name:"Boas",color:"#442357",values:wk.map(k=>weeks.get(k).g)},{name:"Ruins",color:"#DD1769",values:wk.map(k=>weeks.get(k).b)}]);
+}
+
+// ====================================================================== RELATÓRIOS (imagem)
+const R = () => S.r;
+function rActive(){ const all=statusOrder(OPEN.tickets); return R().statuses ? all.filter(s=>R().statuses.includes(s)) : all; }
+function rFiltered(){ const st=new Set(rActive()); return OPEN.tickets.filter(t=>st.has(t.status)); }
+function rRows(map,last){ return [...map.entries()].sort((a,b)=>(a[0]===last)-(b[0]===last)||b[1]-a[1]||String(a[0]).localeCompare(b[0])).map(([k,v])=>({label:k,value:v,muted:k===last})); }
+function rCard({title,total,tag,cls="",rows}){
+  const mx=Math.max(1,...rows.map(r=>r.value));
+  const body=rows.length?rows.map(r=>{const c=r.muted?"muted":r.alert?"alert":r.warn?"warn":""; return `<div class="rp-row"><span class="rp-n ${c}">${esc(r.label)}</span><div class="rp-track"><div class="rp-bar ${c}" style="width:${r.value?Math.max(r.value/mx*100,2):1.2}%"></div></div><span class="rp-v">${r.value}</span></div>`;}).join(""):'<div class="rp-empty">Nenhum ticket</div>';
+  return `<div class="rp-card ${cls}"><div class="rp-ch"><div><h2>${esc(title)}</h2>${tag?`<span class="rp-tag">${esc(tag)}</span>`:""}</div>${total!=null?`<div class="rp-total"><small>Total</small><b>${total}</b></div>`:""}</div>${body}</div>`;
+}
+function rTile({title,value,cls="",tag}){ return `<div class="rp-tile ${cls}"><h2>${esc(title)}</h2><div class="big"><b>${value}</b>${tag?`<span class="rp-tag">${esc(tag)}</span>`:""}</div></div>`; }
+function rFrame(title, sub, inner){
+  const d=new Date(OPEN.fetched_at), when=`${d.toLocaleDateString("pt-BR")} · atualizado às ${hm(d)}`;
+  const logo=LOGO?`<img src="${esc(LOGO)}" alt="">`:`access<span>tage</span>`;
+  return `<div class="rp" id="report"><div class="rp-h"><div class="rp-logo">${logo}</div><div class="rp-ht"><h1>${esc(title)}</h1><p>${[sub,when].filter(Boolean).join(" · ")}</p></div></div>
+    <div class="rp-stripe"><div style="background:#442357"></div><div style="background:#F5854D"></div><div style="background:#DD1769"></div></div>
+    <div class="rp-main">${R().msg?`<p class="rp-msg">${esc(R().msg)}</p>`:""}${inner}</div>
+    <div class="rp-f"><span></span><span>Accesstage${repTitle()?" · "+esc(repTitle()):""}</span></div></div>`;
+}
+function repTitle(){ const r=R(); return r.title || ((S.squad && !S.squad.startsWith("__")) ? "Squad "+S.squad : ""); }
+function renderRep(){
+  if(!OPEN) return;
+  syncRepForm();
+  const r=R(), T=rFiltered(), sts=rActive(), who=t=>t.assignee||UN, keep=l=>r.optUn?l:l.filter(t=>t.assignee);
+  const slaOn=r.optSla && T.some(t=>t.sla_breached!=null), title="Cenário de Tickets"+(repTitle()?" · "+repTitle():"");
+  const tot=n=>r.optTotal?`<b>${n} tickets</b>`:"";
+  let html="";
+  if(r.type==="squad"){
+    const cards=[];
+    if(slaOn){const b=keep(T.filter(t=>fora(t))); cards.push(rCard({title:"Tickets fora do SLA",total:b.length,tag:"Prioridade",cls:"alert",rows:rRows(countBy(b,who),UN)}));}
+    sts.forEach(s=>{const l=keep(T.filter(t=>t.status===s)); if(!l.length&&!r.optZero) return; cards.push(rCard({title:s,total:l.length,tag:isWarn(s)?"Atenção":"",cls:isWarn(s)?"warn":"",rows:rRows(countBy(l,who),UN)}));});
+    html=rFrame(title,tot(T.length),`<div class="rp-grid">${cards.join("")}</div>`);
+  } else if(r.type==="group"){
+    const cfgs=r.groupCfg||{};
+    const gids=repKeys(T);
+    const cards=gids.map(g=>{ const l=keyRows(T,g), c=cfgs[g]||{};
+      const list=c.statuses || statusOrder(l);
+      const rows=list.map(s=>{ const v=l.filter(t=>t.status===s).length; return {label:s, value:v, warn:isWarn(s)&&v>0}; }).filter(x=>x.value||r.optZero||c.statuses);
+      if(slaOn) rows.push({label:"Fora do SLA",value:l.filter(t=>fora(t)).length,alert:true});
+      return rCard({title:c.title||keyTitle(g), total:l.length, rows}); });
+    html=rFrame(title, r.optTotal?`<b>${T.length} tickets no total</b>`:"", `<div class="rp-grid" ${cards.length===1?'style="grid-template-columns:1fr"':""}>${cards.join("")}</div>`);
+  } else if(r.type==="person"){
+    const l=T.filter(t=>who(t)===r.person), tiles=[];
+    if(slaOn) tiles.push(rTile({title:"Tickets fora do SLA",value:l.filter(t=>fora(t)).length,cls:"alert",tag:"Prioridade"}));
+    sts.forEach(s=>{const n=l.filter(t=>t.status===s).length; if(n||r.optZero) tiles.push(rTile({title:s,value:n,cls:isWarn(s)?"warn":""}));});
+    const cols=tiles.length<=4?Math.max(1,tiles.length):3;
+    html=rFrame("Cenário de Tickets · "+r.person,[r.title?esc(r.title):"",tot(l.length)].filter(Boolean).join(" · "),`<div class="rp-tiles" style="grid-template-columns:repeat(${cols},1fr)">${tiles.join("")}</div>`);
+  } else {
+    const cards=[rCard({title:"Por responsável",rows:rRows(countBy(keep(T),who),UN)})];
+    if(new Set(T.map(t=>t.group_id)).size>1) cards.push(rCard({title:"Por grupo",rows:rRows(countBy(T,t=>gName(t.group_id)))}));
+    r.fields.forEach(fid=>{const f=(META.fields||[]).find(x=>String(x.id)===String(fid)); if(!f) return; const m=countBy(T,t=>t.fields[fid]??EMPTY); if(!r.optEmpty) m.delete(EMPTY); cards.push(rCard({title:f.title.replace(/^Cancelamento\s*-\s*/i,""),rows:rRows(m,EMPTY)}));});
+    const st=sts.length===1?(/^em /i.test(sts[0])?" ":" em ")+sts[0].toLowerCase():"";
+    html=rFrame(title,r.optTotal?`<b>${T.length} tickets${esc(st)}</b>`:"",`<div class="rp-grid">${cards.join("")}</div>`);
+  }
+  $("#stage").innerHTML=html; fitStage();
+}
+function fitStage(){ const st=$("#stage"), box=$("#stagebox"); if(!st.firstChild) return; const avail=box.parentElement.clientWidth, sc=Math.min(1,avail/1200); st.style.transform=`scale(${sc})`; box.style.width=(1200*sc)+"px"; box.style.height=(st.firstChild.offsetHeight*sc)+"px"; }
+window.addEventListener("resize",()=>{ if(S.tab==="rep") fitStage(); });
+function syncRepForm(){
+  const r=R(), T=OPEN.tickets;
+  document.querySelectorAll("#rtypes button").forEach(b=>b.classList.toggle("on",b.dataset.t===r.type));
+  if(document.activeElement!==$("#rtitle")) $("#rtitle").value=r.title||""; if(document.activeElement!==$("#rmsg")) $("#rmsg").value=r.msg||"";
+  ["optSla","optUn","optEmpty","optTotal","optZero"].forEach(k=>$("#"+k).checked=!!r[k]);
+  const cnt=countBy(T,t=>t.status);
+  $("#rstatuses").innerHTML=statusOrder(T).map(s=>`<label class="ck"><input type="checkbox" value="${esc(s)}" ${(!r.statuses||r.statuses.includes(s))?"checked":""}> ${esc(s)} <small>${cnt.get(s)||0}</small></label>`).join("")||'<span class="note">Sem tickets.</span>';
+  $("#rstatuses").querySelectorAll("input").forEach(i=>i.onchange=()=>{r.statuses=[...$("#rstatuses").querySelectorAll("input:checked")].map(x=>x.value); save(); renderRep();});
+  $("#rpersonBox").style.display=r.type==="person"?"":"none";
+  const people=[...new Set(T.map(t=>t.assignee||UN))].sort((a,b)=>a.localeCompare(b)); if(!people.includes(r.person)) r.person=people[0]||"";
+  $("#rperson").innerHTML=people.map(p=>`<option ${p===r.person?"selected":""}>${esc(p)}</option>`).join("");
+  $("#rfieldsBox").style.display=r.type==="fields"?"":"none";
+  $("#rgroupsBox").style.display=r.type==="group"?"":"none";
+  if(!$("#rSlaPick").querySelector("details[open]")){ $("#rSlaPick").innerHTML=slaPicker(); bindSlaPicker($("#rSlaPick")); }
+  if(r.type==="group") drawGroupCfg(T);
+  const fc={}; T.forEach(t=>Object.keys(t.fields).forEach(k=>fc[k]=(fc[k]||0)+1));
+  $("#rfields").innerHTML=(META.fields||[]).filter(f=>fc[f.id]).map(f=>`<label class="ck"><input type="checkbox" value="${f.id}" ${r.fields.includes(String(f.id))?"checked":""}> ${esc(f.title)} <small>${fc[f.id]}</small></label>`).join("")||'<span class="note">Nenhum campo preenchido nestes tickets.</span>';
+  $("#rfields").querySelectorAll("input").forEach(i=>i.onchange=()=>{r.fields=[...$("#rfields").querySelectorAll("input:checked")].map(x=>x.value); save(); renderRep();});
+}
+// campo usado para dividir os quadros: o escolhido, ou (se nunca escolhido) um campo "Etapa" presente nos tickets
+function splitOf(T){
+  const r=R();
+  if(r.splitField!==undefined && r.splitField!==null){ const sf=String(r.splitField); return sf && T.some(t=>t.fields[sf]!=null) ? sf : ""; }  // squad sem o campo → um quadro por grupo
+  const f=(META.fields||[]).find(x=>/activation.*etapa/i.test(x.title||"") && T.some(t=>t.fields[x.id]!=null))
+       || (META.fields||[]).find(x=>/etapa/i.test(x.title||"") && T.some(t=>t.fields[x.id]!=null));
+  return f ? String(f.id) : "";
+}
+// campos aninhados (ex.: "Relacionamento::Classificação") contam pelo primeiro nível
+const topVal = v => String(v).split("::")[0].trim();
+const splitVal = (t,sf) => t.fields[sf]!=null ? topVal(t.fields[sf]) : EMPTY;
+function repKeys(T){
+  const r=R(), sf=splitOf(T);
+  if(sf){
+    const f=(META.fields||[]).find(x=>String(x.id)===sf), opts=f?[...new Set(Object.values(f.options||{}).map(topVal))]:[];
+    const vals=[...new Set(T.map(t=>splitVal(t,sf)))];
+    const ord=[...opts.filter(v=>vals.includes(v)), ...vals.filter(v=>!opts.includes(v)&&v!==EMPTY).sort(), ...(vals.includes(EMPTY)&&r.optEmpty?[EMPTY]:[])];
+    return ord.map(v=>"v:"+v);
+  }
+  return r.mergeGroups ? ["all"] : repGroups(T);
+}
+const keyRows = (T,k) => k==="all" ? T : String(k).startsWith("v:") ? T.filter(t=>splitVal(t,splitOf(T))===k.slice(2)) : T.filter(t=>t.group_id===+k);
+const keyTitle = k => k==="all" ? (repTitle()||"Todos os grupos") : String(k).startsWith("v:") ? k.slice(2) : gName(+k);
+function repGroups(T){ const present=new Set(T.map(t=>t.group_id)); const order=(S.groups.length?S.groups:[...present]); return [...new Set([...order.filter(g=>present.has(g)||(R().groupCfg||{})[g]), ...present])]; }
+function drawGroupCfg(T){
+  const r=R(); r.groupCfg=r.groupCfg||{};
+  const all=statusOrder(T);
+  const sf=splitOf(T);
+  $("#optMerge").checked=!!r.mergeGroups||!!sf; $("#optMerge").disabled=!!sf;
+  const fc={}; T.forEach(t=>Object.keys(t.fields).forEach(k=>fc[k]=(fc[k]||0)+1));
+  $("#rSplit").innerHTML=`<option value="">— não dividir (um quadro por grupo) —</option>`+(META.fields||[]).filter(f=>fc[f.id]||/etapa/i.test(f.title||"")).sort((a,b)=>(/etapa/i.test(b.title))-(/etapa/i.test(a.title))||a.title.localeCompare(b.title)).map(f=>`<option value="${f.id}" ${String(f.id)===sf?"selected":""}>${esc(f.title)} (${fc[f.id]||0} tickets)</option>`).join("");
+  const ef=(META.fields||[]).find(f=>/etapa/i.test(f.title||""));
+  $("#rSplitNote").textContent = !ef ? "Nenhum campo com \"Etapa\" no nome foi encontrado na Zendesk." : !fc[ef.id] ? `Nenhum ticket aberto deste squad tem o campo "${ef.title}" preenchido.` : "";
+  const keys=repKeys(T);
+  $("#rgroups").innerHTML=keys.map(g=>{ const l=keyRows(T,g), c=r.groupCfg[g]||{}, cnt=countBy(l,t=>t.status);
+    const sel=c.statuses || statusOrder(l), rest=all.filter(x=>!sel.includes(x)), order=[...sel,...rest];
+    return `<div class="sqed" data-g="${g}" style="margin:8px 0"><input type="text" class="gTitle" value="${esc(c.title||"")}" placeholder="${esc(keyTitle(g))}" style="height:34px;font-weight:700">
+      <div style="margin-top:6px">${order.map((st,i)=>`<div class="gRow" data-s="${esc(st)}" style="display:flex;align-items:center;gap:6px;font-size:13.5px;padding:2px 0"><input type="checkbox" ${sel.includes(st)?"checked":""}><span style="flex:1">${esc(st)}</span><small style="color:#8C7D97">${cnt.get(st)||0}</small><button class="mini gUp" title="Subir">↑</button><button class="mini gDn" title="Descer">↓</button></div>`).join("")}</div></div>`; }).join("") || '<span class="note">Sem tickets nos grupos selecionados.</span>';
+  const commit=box=>{ const g=box.dataset.g, rows=[...box.querySelectorAll(".gRow")]; r.groupCfg[g]={title:box.querySelector(".gTitle").value.trim(), statuses:rows.filter(x=>x.querySelector("input").checked).map(x=>x.dataset.s)}; save(); renderRep(); };
+  $("#rgroups").querySelectorAll(".sqed").forEach(box=>{
+    box.querySelector(".gTitle").onchange=()=>commit(box);
+    box.querySelectorAll(".gRow input").forEach(i=>i.onchange=()=>commit(box));
+    box.querySelectorAll(".gUp").forEach(b=>b.onclick=()=>{ const row=b.closest(".gRow"); if(row.previousElementSibling) row.parentNode.insertBefore(row,row.previousElementSibling); commit(box); });
+    box.querySelectorAll(".gDn").forEach(b=>b.onclick=()=>{ const row=b.closest(".gRow"); if(row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling,row); commit(box); });
+  });
+}
+document.querySelectorAll("#rtypes button").forEach(b=>b.onclick=()=>{R().type=b.dataset.t; save(); renderRep();});
+$("#optMerge").onchange=e=>{ R().mergeGroups=e.target.checked; save(); renderRep(); };
+$("#rSplit").onchange=e=>{ R().splitField=e.target.value; save(); renderRep(); };
+["rtitle","rmsg"].forEach(id=>$("#"+id).oninput=e=>{R()[id.slice(1)]=e.target.value; save(); renderRep();});
+["optSla","optUn","optEmpty","optTotal","optZero"].forEach(k=>$("#"+k).onchange=e=>{R()[k]=e.target.checked; save(); renderRep();});
+$("#rperson").onchange=e=>{R().person=e.target.value; save(); renderRep();};
+$("#logoIn").onchange=e=>{const f=e.target.files[0]; if(!f) return; const rd=new FileReader(); rd.onload=()=>{LOGO=rd.result; LS.set("zr_logo",LOGO); renderRep();}; rd.readAsDataURL(f);};
+$("#logoRm").onclick=()=>{LOGO=null; try{localStorage.removeItem("zr_logo")}catch(e){} $("#logoIn").value=""; renderRep();};
+
+async function toBlob(scale=2){
+  const node=$("#report"), w=node.offsetWidth, h=node.offsetHeight, css=$("#report-css").textContent, xhtml=new XMLSerializer().serializeToString(node);
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml"><style>${css}</style>${xhtml}</div></foreignObject></svg>`;
+  const img=new Image(); img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg); await img.decode();
+  const c=document.createElement("canvas"); c.width=w*scale; c.height=h*scale; const x=c.getContext("2d"); x.scale(scale,scale); x.fillStyle="#F6F3F8"; x.fillRect(0,0,w,h); x.drawImage(img,0,0);
+  return new Promise(res=>c.toBlob(res,"image/png"));
+}
+function fileBase(){ const d=new Date(), dd=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0"); const nm=(R().type==="person"?R().person:R().title||"relatorio").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,""); return `cenario_tickets_${nm}_${dd}`; }
+function dl(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+$("#png").onclick=async()=>{ try{ dl(await toBlob(), fileBase()+".png"); }catch(e){ toast("Falha ao gerar a imagem."); } };
+$("#copy").onclick=async()=>{ try{ await navigator.clipboard.write([new ClipboardItem({"image/png":toBlob()})]); toast("Imagem copiada! Cole no Teams com Ctrl+V."); }catch(e){ toast("Não foi possível copiar. Use Baixar PNG."); } };
+$("#csv").onclick=()=>{ const T=rFiltered(), fl=(META.fields||[]).filter(f=>T.some(t=>t.fields[f.id]!=null)); const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const lines=[["Ticket","Assunto","Grupo","Status","Responsável","Fora do SLA","Criado em","Atualizado em",...fl.map(f=>f.title)].map(q).join(";"),
+    ...T.map(t=>[t.id,t.subject,gName(t.group_id),t.status,t.assignee||UN,t.sla_breached==null?"":t.sla_breached?"Sim":"Não",t.created_at?new Date(t.created_at).toLocaleString("pt-BR"):"",t.updated_at?new Date(t.updated_at).toLocaleString("pt-BR"):"",...fl.map(f=>t.fields[f.id]??"")].map(q).join(";"))];
+  dl(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}), fileBase()+".csv"); };
+
+function renderPresets(){
+  const ps=LS.get("zr_presets2",[]);
+  $("#presets").innerHTML=ps.length?ps.map((p,i)=>`<div class="preset"><button data-i="${i}">▸ ${esc(p.name)}</button><button data-del="${i}" title="Excluir" style="color:#9A8CA4">✕</button></div>`).join(""):"Nenhum modelo salvo ainda.";
+  $("#presets").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const p=ps[+b.dataset.i]; S.r=Object.assign({},DEF.r,p.r); S.groups=p.groups||[]; save(); syncGroupsBtn(); load(); toast(`Modelo "${p.name}" carregado.`);});
+  $("#presets").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ps.splice(+b.dataset.del,1); LS.set("zr_presets2",ps); renderPresets();});
+}
+$("#psave").onclick=()=>{ const name=$("#pname").value.trim()||R().title||"Modelo", ps=LS.get("zr_presets2",[]), item={name,r:JSON.parse(JSON.stringify(R())),groups:[...S.groups]}, i=ps.findIndex(p=>p.name===name); if(i>-1) ps[i]=item; else ps.push(item); LS.set("zr_presets2",ps); $("#pname").value=""; renderPresets(); toast(`Modelo "${name}" salvo.`); };
+
+// ====================================================================== grupos, período, abas
+function syncGroupsBtn(){
+  const n=S.groups.length, gtxt=n===0?"toda a conta":n===1?"1 grupo":n+" grupos";
+  const name=S.squad==="__all"?"Todos os squads":S.squad==="__custom"?"Grupos personalizados":S.squad;
+  $("#gbtn").innerHTML=`<span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="tx"><small>Squad · ${esc(gtxt)}</small><b>${esc(name)}</b></span><span class="car">▼</span>`;
+}
+function sqCount(name){ const o=OV[name]; if(!o||!o.open) return ""; const st=squadStats(o); return `<b>${nf(st.open)}</b>${st.breached?`<span style="color:#DD1769">${st.breached} fora SLA</span>`:"em aberto"}`; }
+function renderSqRows(){
+  const all=[...new Set(SQUADS.flatMap(q=>q.group_ids))].length;
+  const rows=[{v:"__all", n:"Todos os squads", d:`${SQUADS.length} squads · ${all} grupos`}, ...SQUADS.map(q=>({v:q.name, n:q.name, d:q.group_names.join(" · ")||"sem grupos"}))];
+  $("#sqRows").innerHTML=rows.map(r=>`<button class="sqrow ${S.squad===r.v?"on":""}" data-v="${esc(r.v)}"><span class="dot"></span><span class="nm"><b>${esc(r.n)}</b><small title="${esc(r.d)}">${esc(r.d)}</small></span><span class="ct">${r.v==="__all"?"":sqCount(r.v)}</span></button>`).join("");
+  $("#sqRows").querySelectorAll(".sqrow").forEach(b=>b.onclick=()=>{ closePop(); if(b.dataset.v!==S.squad) pickSquad(b.dataset.v); });
+  $("#gcount").textContent = S.squad==="__custom" ? `· ${S.groups.length} marcados` : "";
+}
+function openPop(){
+  const p=$("#pop"), r=$("#gbtn").getBoundingClientRect();
+  draft=[...S.groups]; $("#gsearch").value=""; renderGList(); renderSqRows();
+  $("#gcustom").open = S.squad==="__custom";
+  p.classList.add("on"); $("#gbtn").classList.add("open");
+  p.style.top=(r.bottom+8)+"px"; p.style.left=Math.max(12, Math.min(r.left, window.innerWidth-p.offsetWidth-12))+"px";
+  const on=p.querySelector(".sqrow.on")||p.querySelector(".sqrow"); if(on) on.focus();
+}
+function closePop(){ $("#pop").classList.remove("on"); $("#gbtn").classList.remove("open"); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closePop(); });
+let draft=[];
+function renderGList(){ const f=$("#gsearch").value.toLowerCase(); $("#glist").innerHTML=META.groups.filter(g=>g.name.toLowerCase().includes(f)).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<label class="ck"><input type="checkbox" value="${g.id}" ${draft.includes(g.id)?"checked":""}> ${esc(g.name)}</label>`).join("")||'<span class="note">Nenhum grupo.</span>';
+  $("#glist").querySelectorAll("input").forEach(i=>i.onchange=()=>{const id=+i.value; draft=i.checked?[...new Set([...draft,id])]:draft.filter(x=>x!==id);}); }
+$("#gbtn").onclick=e=>{ e.stopPropagation(); $("#pop").classList.contains("on") ? closePop() : openPop(); };
+$("#pop").onclick=e=>e.stopPropagation(); document.addEventListener("click",closePop);
+window.addEventListener("resize",closePop);
+$("#sqEdit2").onclick=()=>{ closePop(); openSquadEditor(); };
+$("#gsearch").oninput=renderGList;
+$("#gall").onclick=()=>{ draft=[]; renderGList(); };
+$("#gapply").onclick=()=>{ AG=null; MN=null; ORG=null; S.groups=[...draft]; const m=SQUADS.find(q=>q.group_ids.slice().sort().join()===S.groups.slice().sort().join()); S.squad=m?m.name:"__custom"; squadOptions(); save(); syncGroupsBtn(); closePop(); OPEN=PERIOD=CSAT=ACT=AV=null; render(); load(); };
+$("#refresh").onclick=async()=>{
+  const b=$("#refresh"); if(b.disabled) return;
+  b.disabled=true; b.classList.add("spin"); b.querySelector("span").textContent="Atualizando…";
+  busy=true; const t0=Date.now();
+  try{ await load(true); }
+  finally{
+    busy=false; b.disabled=false; b.classList.remove("spin"); b.querySelector("span").textContent="Atualizar";
+    const sec=$("#tab-"+S.tab), bad=sec && sec.querySelector(":scope > .err");
+    toast(bad ? "Não foi possível atualizar: veja a mensagem na tela." : `Dados atualizados às ${new Date().toLocaleTimeString("pt-BR")} (${Math.max(1,Math.round((Date.now()-t0)/1000))} s).`);
+  }
+};
+document.querySelectorAll("nav button[data-tab]").forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; save(); render(); load(); });
+
+// ====================================================================== login OAuth
+function showConnect(msg){
+  document.querySelectorAll("section").forEach(s=>s.classList.remove("on")); $("#nav").style.display="none";
+  const el=$("#tab-ops"); el.classList.add("on");
+  el.innerHTML=`<div class="box" style="max-width:620px;margin:40px auto;border-top:6px solid #442357">
+    <h2>Conectar à Zendesk</h2>
+    ${msg?`<div class="err">${esc(msg)}</div>`:""}
+    <p>O painel usa o cliente OAuth configurado no <code>config.json</code>. Clique no botão, entre com o seu usuário da Zendesk e autorize o acesso <b>somente leitura</b>. Depois disso o painel abre direto, sem pedir login de novo.</p>
+    <p><a class="btn" href="/oauth/start" style="display:inline-flex;align-items:center;text-decoration:none">Conectar à Zendesk</a></p>
+    <p class="note">Endereço da sua conta: ${esc(META&&META.subdomain||"")}.zendesk.com</p></div>`;
+}
+// ====================================================================== início
+(async()=>{
+  try{ META=await api("/api/meta"); }catch(e){ $("#conn").textContent="erro de conexão"; $("#tab-ops").classList.add("on"); $("#tab-ops").innerHTML=`<div class="err">${esc(e.message)}</div>`; return; }
+  $("#conn").textContent=META.demo?"MODO DEMONSTRAÇÃO":META.subdomain+".zendesk.com"; if(META.demo) $("#conn").classList.add("demo");
+  if(META.version!==PAGE_VERSION){ const d=document.createElement("div"); d.className="err"; d.style.cssText="margin:12px 24px 0;font-weight:600";
+    d.textContent=`Atenção: o servidor do painel em execução é da versão "${META.version||"antiga"}", mas esta página é da versão "${PAGE_VERSION}". Algumas funções vão falhar. Feche TODAS as janelas pretas do painel e abra de novo pelo iniciar.bat da pasta mais nova; depois recarregue com Ctrl+F5.`;
+    document.querySelector(".stripe").after(d); }
+  if(META.needs_auth){ showConnect(""); return; }
+  if(META.auth_mode==="oauth"){ const a=document.createElement("a"); a.href="/oauth/logout"; a.textContent="desconectar"; a.style.cssText="color:#fff;font-size:12px;opacity:.8;font-weight:500"; $("#conn").after(a); }
+  S.groups=S.groups.filter(id=>META.groups.some(g=>g.id===id)); 
+  try{ await loadSquads(); }catch(e){ SQUADS=[]; }
+  syncGroupsBtn(); renderPresets();
+  $("#navfoot").textContent = (META.demo ? "Modo demonstração" : "Conta: "+META.subdomain) + " · versão " + (META.version||"antiga");
+  render(); load();
+})();
+}
+</script>
+</body>
+</html>
