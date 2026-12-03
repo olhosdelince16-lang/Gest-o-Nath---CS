@@ -1,0 +1,10 @@
+{
+  "subdomain": "https://accesstagehelp.zendesk.com",
+  "oauth_client_id": "relatorios_nath",
+  "oauth_client_secret": "1de5d49be3e3c0dd6b9880d33d311dd70ec3edb01ee04c88b582f491e2721f55",
+  "email": "",
+  "api_token": "",
+  "port": 8787,
+  "sla": true,
+  "permitir_alterar_status": true
+}
